@@ -9,6 +9,7 @@ import Governance from "@/pages/governance";
 import Representatives from "@/pages/representatives";
 import Projects from "@/pages/projects";
 import ProjectDetail from "@/pages/project-detail";
+import ProjectReport from "@/pages/project-report";
 import RiskDashboard from "@/pages/risk-dashboard";
 import Infrastructure from "@/pages/infrastructure";
 import Complaints from "@/pages/complaints";
@@ -32,6 +33,7 @@ function Router() {
         <Route path="/governance" component={Governance} />
         <Route path="/representatives" component={Representatives} />
         <Route path="/projects" component={Projects} />
+        <Route path="/projects/:id/report" component={ProjectReport} />
         <Route path="/projects/:id" component={ProjectDetail} />
         <Route path="/risk-dashboard" component={RiskDashboard} />
         <Route path="/infrastructure" component={Infrastructure} />

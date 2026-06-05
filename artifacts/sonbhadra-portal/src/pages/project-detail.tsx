@@ -1,10 +1,11 @@
-import { useParams } from "wouter";
+import { useParams, Link } from "wouter";
 import { useGetProject } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
-import { AlertTriangle, Info } from "lucide-react";
+import { AlertTriangle, Info, FileText } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export default function ProjectDetail() {
@@ -32,11 +33,19 @@ export default function ProjectDetail() {
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <div className="flex flex-col gap-2">
-        <div className="flex items-center gap-3">
-          <Badge variant={isDelayed ? "destructive" : "secondary"} className="text-sm">
-            {project.status}
-          </Badge>
-          <span className="text-sm text-muted-foreground">{project.department}</span>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <Badge variant={isDelayed ? "destructive" : "secondary"} className="text-sm">
+              {project.status}
+            </Badge>
+            <span className="text-sm text-muted-foreground">{project.department}</span>
+          </div>
+          <Link href={`/projects/${project.id}/report`}>
+            <Button variant="outline" size="sm" className="gap-2">
+              <FileText className="h-4 w-4" />
+              Download Report
+            </Button>
+          </Link>
         </div>
         <h1 className="text-3xl font-bold text-primary" data-testid="title-project-detail">
           {project.name}
