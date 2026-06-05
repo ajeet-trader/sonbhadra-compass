@@ -1,22 +1,28 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Sonbhadra Transparency Portal API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: district
+  - name: officials
+  - name: representatives
+  - name: projects
+  - name: infrastructure
+  - name: complaints
+  - name: ai
+  - name: datasources
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +30,440 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── District Overview ───────────────────────────────────────────────────────
+  /district/overview:
+    get:
+      operationId: getDistrictOverview
+      tags: [district]
+      summary: Get district overview statistics
+      responses:
+        "200":
+          description: District overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DistrictOverview"
+
+  /district/governance:
+    get:
+      operationId: getGovernanceHierarchy
+      tags: [district]
+      summary: Get full governance hierarchy
+      responses:
+        "200":
+          description: Governance hierarchy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GovernanceHierarchy"
+
+  # ─── Officials ───────────────────────────────────────────────────────────────
+  /officials:
+    get:
+      operationId: listOfficials
+      tags: [officials]
+      summary: List all officials
+      parameters:
+        - name: role
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: tehsil
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: block
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: List of officials
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Official"
+    post:
+      operationId: createOfficial
+      tags: [officials]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OfficialInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Official"
+
+  /officials/{id}:
+    get:
+      operationId: getOfficial
+      tags: [officials]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Official
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Official"
+
+  # ─── Representatives ─────────────────────────────────────────────────────────
+  /representatives:
+    get:
+      operationId: listRepresentatives
+      tags: [representatives]
+      summary: List all elected representatives
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: List of representatives
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Representative"
+    post:
+      operationId: createRepresentative
+      tags: [representatives]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RepresentativeInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Representative"
+
+  /representatives/{id}:
+    get:
+      operationId: getRepresentative
+      tags: [representatives]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Representative
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Representative"
+
+  # ─── Projects ────────────────────────────────────────────────────────────────
+  /projects:
+    get:
+      operationId: listProjects
+      tags: [projects]
+      summary: List/search development projects
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: department
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: block
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: category
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: search
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: page
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: limit
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Paginated list of projects
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectList"
+    post:
+      operationId: createProject
+      tags: [projects]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+
+  /projects/{id}:
+    get:
+      operationId: getProject
+      tags: [projects]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Project detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+    patch:
+      operationId: updateProject
+      tags: [projects]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectUpdate"
+      responses:
+        "200":
+          description: Updated project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+
+  /projects/summary:
+    get:
+      operationId: getProjectsSummary
+      tags: [projects]
+      summary: Get project summary statistics
+      responses:
+        "200":
+          description: Project summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectSummary"
+
+  /projects/risk-indicators:
+    get:
+      operationId: getRiskIndicators
+      tags: [projects]
+      summary: Compute risk indicators for all projects
+      responses:
+        "200":
+          description: Risk indicators
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RiskIndicators"
+
+  # ─── Infrastructure ──────────────────────────────────────────────────────────
+  /infrastructure:
+    get:
+      operationId: listInfrastructure
+      tags: [infrastructure]
+      summary: List infrastructure assets
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: block
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: Infrastructure assets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Infrastructure"
+    post:
+      operationId: createInfrastructure
+      tags: [infrastructure]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InfrastructureInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Infrastructure"
+
+  /infrastructure/summary:
+    get:
+      operationId: getInfrastructureSummary
+      tags: [infrastructure]
+      summary: Infrastructure counts by type
+      responses:
+        "200":
+          description: Infrastructure summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InfrastructureSummary"
+
+  # ─── Complaints ──────────────────────────────────────────────────────────────
+  /complaints:
+    get:
+      operationId: listComplaints
+      tags: [complaints]
+      summary: List complaints
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: department
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: List of complaints
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Complaint"
+    post:
+      operationId: createComplaint
+      tags: [complaints]
+      summary: Submit a new citizen complaint
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ComplaintInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Complaint"
+
+  /complaints/{id}:
+    get:
+      operationId: getComplaint
+      tags: [complaints]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Complaint detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Complaint"
+
+  /complaints/summary:
+    get:
+      operationId: getComplaintsSummary
+      tags: [complaints]
+      summary: Complaints summary by status
+      responses:
+        "200":
+          description: Complaints summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ComplaintsSummary"
+
+  # ─── AI Assistant ────────────────────────────────────────────────────────────
+  /ai/query:
+    post:
+      operationId: queryAiAssistant
+      tags: [ai]
+      summary: Ask AI assistant about district data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiQueryInput"
+      responses:
+        "200":
+          description: AI response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiQueryResponse"
+
+  # ─── Data Sources ─────────────────────────────────────────────────────────────
+  /datasources:
+    get:
+      operationId: listDataSources
+      tags: [datasources]
+      summary: List all data sources used by the portal
+      responses:
+        "200":
+          description: Data sources
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DataSource"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +471,689 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    DistrictOverview:
+      type: object
+      required:
+        - name
+        - division
+        - area_km2
+        - population
+        - tehsils
+        - blocks
+        - gram_panchayats
+        - urban_bodies
+        - total_projects
+        - active_projects
+        - total_budget_crore
+        - spent_budget_crore
+        - last_updated
+      properties:
+        name:
+          type: string
+        division:
+          type: string
+        area_km2:
+          type: number
+        population:
+          type: integer
+        tehsils:
+          type: integer
+        blocks:
+          type: integer
+        gram_panchayats:
+          type: integer
+        urban_bodies:
+          type: integer
+        total_projects:
+          type: integer
+        active_projects:
+          type: integer
+        total_budget_crore:
+          type: number
+        spent_budget_crore:
+          type: number
+        last_updated:
+          type: string
+
+    GovernanceHierarchy:
+      type: object
+      required: [tehsils, blocks, urban_bodies]
+      properties:
+        tehsils:
+          type: array
+          items:
+            $ref: "#/components/schemas/Tehsil"
+        blocks:
+          type: array
+          items:
+            $ref: "#/components/schemas/Block"
+        urban_bodies:
+          type: array
+          items:
+            $ref: "#/components/schemas/UrbanBody"
+
+    Tehsil:
+      type: object
+      required: [id, name, headquarters, sdm_name]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        headquarters:
+          type: string
+        sdm_name:
+          type: string
+
+    Block:
+      type: object
+      required: [id, name, tehsil, bdo_name, gram_panchayats]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        tehsil:
+          type: string
+        bdo_name:
+          type: string
+        gram_panchayats:
+          type: integer
+
+    UrbanBody:
+      type: object
+      required: [id, name, type, chairperson]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+        chairperson:
+          type: string
+
+    Official:
+      type: object
+      required: [id, name, role, level, contact, office_address]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        role:
+          type: string
+        level:
+          type: string
+        tehsil:
+          type: ["string", "null"]
+        block:
+          type: ["string", "null"]
+        contact:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        office_address:
+          type: string
+        since_date:
+          type: ["string", "null"]
+        photo_url:
+          type: ["string", "null"]
+
+    OfficialInput:
+      type: object
+      required: [name, role, level, office_address]
+      properties:
+        name:
+          type: string
+        role:
+          type: string
+        level:
+          type: string
+        tehsil:
+          type: ["string", "null"]
+        block:
+          type: ["string", "null"]
+        contact:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        office_address:
+          type: string
+        since_date:
+          type: ["string", "null"]
+        photo_url:
+          type: ["string", "null"]
+
+    Representative:
+      type: object
+      required: [id, name, type, party, constituency, contact]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+        party:
+          type: string
+        constituency:
+          type: string
+        since_year:
+          type: ["integer", "null"]
+        contact:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        website:
+          type: ["string", "null"]
+        photo_url:
+          type: ["string", "null"]
+        mplads_budget_crore:
+          type: ["number", "null"]
+        mplads_spent_crore:
+          type: ["number", "null"]
+
+    RepresentativeInput:
+      type: object
+      required: [name, type, party, constituency]
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+        party:
+          type: string
+        constituency:
+          type: string
+        since_year:
+          type: ["integer", "null"]
+        contact:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        website:
+          type: ["string", "null"]
+        photo_url:
+          type: ["string", "null"]
+        mplads_budget_crore:
+          type: ["number", "null"]
+        mplads_spent_crore:
+          type: ["number", "null"]
+
+    Project:
+      type: object
+      required:
+        - id
+        - name
+        - department
+        - category
+        - block
+        - village
+        - contractor
+        - status
+        - budget_crore
+        - spent_crore
+        - start_date
+        - expected_end_date
+        - source_portal
+        - created_at
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        department:
+          type: string
+        category:
+          type: string
+        block:
+          type: string
+        village:
+          type: string
+        contractor:
+          type: string
+        status:
+          type: string
+        budget_crore:
+          type: number
+        spent_crore:
+          type: number
+        start_date:
+          type: string
+        expected_end_date:
+          type: string
+        actual_end_date:
+          type: ["string", "null"]
+        completion_percent:
+          type: number
+        latitude:
+          type: ["number", "null"]
+        longitude:
+          type: ["number", "null"]
+        source_portal:
+          type: string
+        source_url:
+          type: ["string", "null"]
+        dpr_score:
+          type: ["number", "null"]
+        bur_score:
+          type: ["number", "null"]
+        created_at:
+          type: string
+        updated_at:
+          type: ["string", "null"]
+
+    ProjectInput:
+      type: object
+      required:
+        - name
+        - department
+        - category
+        - block
+        - village
+        - contractor
+        - status
+        - budget_crore
+        - spent_crore
+        - start_date
+        - expected_end_date
+        - source_portal
+      properties:
+        name:
+          type: string
+        department:
+          type: string
+        category:
+          type: string
+        block:
+          type: string
+        village:
+          type: string
+        contractor:
+          type: string
+        status:
+          type: string
+        budget_crore:
+          type: number
+        spent_crore:
+          type: number
+        start_date:
+          type: string
+        expected_end_date:
+          type: string
+        actual_end_date:
+          type: ["string", "null"]
+        completion_percent:
+          type: number
+        latitude:
+          type: ["number", "null"]
+        longitude:
+          type: ["number", "null"]
+        source_portal:
+          type: string
+        source_url:
+          type: ["string", "null"]
+
+    ProjectUpdate:
+      type: object
+      properties:
+        status:
+          type: ["string", "null"]
+        spent_crore:
+          type: ["number", "null"]
+        completion_percent:
+          type: ["number", "null"]
+        actual_end_date:
+          type: ["string", "null"]
+
+    ProjectList:
+      type: object
+      required: [projects, total, page, limit]
+      properties:
+        projects:
+          type: array
+          items:
+            $ref: "#/components/schemas/Project"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    ProjectSummary:
+      type: object
+      required:
+        - total
+        - by_status
+        - by_department
+        - by_category
+        - total_budget_crore
+        - total_spent_crore
+        - avg_completion
+      properties:
+        total:
+          type: integer
+        by_status:
+          type: array
+          items:
+            $ref: "#/components/schemas/CountByLabel"
+        by_department:
+          type: array
+          items:
+            $ref: "#/components/schemas/CountByLabel"
+        by_category:
+          type: array
+          items:
+            $ref: "#/components/schemas/CountByLabel"
+        total_budget_crore:
+          type: number
+        total_spent_crore:
+          type: number
+        avg_completion:
+          type: number
+
+    RiskIndicators:
+      type: object
+      required: [delayed_projects, high_bur_projects, ccr_by_contractor, dts_by_department, summary]
+      properties:
+        delayed_projects:
+          type: array
+          items:
+            $ref: "#/components/schemas/DelayedProject"
+        high_bur_projects:
+          type: array
+          items:
+            $ref: "#/components/schemas/BurProject"
+        ccr_by_contractor:
+          type: array
+          items:
+            $ref: "#/components/schemas/ContractorConcentration"
+        dts_by_department:
+          type: array
+          items:
+            $ref: "#/components/schemas/DepartmentTransparency"
+        summary:
+          $ref: "#/components/schemas/RiskSummary"
+
+    DelayedProject:
+      type: object
+      required: [id, name, block, dpr_score, expected_end_date, days_delayed]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        block:
+          type: string
+        dpr_score:
+          type: number
+        expected_end_date:
+          type: string
+        days_delayed:
+          type: integer
+
+    BurProject:
+      type: object
+      required: [id, name, department, bur_score, budget_crore, spent_crore]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        department:
+          type: string
+        bur_score:
+          type: number
+        budget_crore:
+          type: number
+        spent_crore:
+          type: number
+
+    ContractorConcentration:
+      type: object
+      required: [contractor, project_count, ccr_score, total_value_crore]
+      properties:
+        contractor:
+          type: string
+        project_count:
+          type: integer
+        ccr_score:
+          type: number
+        total_value_crore:
+          type: number
+
+    DepartmentTransparency:
+      type: object
+      required: [department, dts_score, available_data_points, required_data_points]
+      properties:
+        department:
+          type: string
+        dts_score:
+          type: number
+        available_data_points:
+          type: integer
+        required_data_points:
+          type: integer
+
+    RiskSummary:
+      type: object
+      required: [total_delayed, total_high_bur, top_contractor, avg_dts]
+      properties:
+        total_delayed:
+          type: integer
+        total_high_bur:
+          type: integer
+        top_contractor:
+          type: string
+        avg_dts:
+          type: number
+
+    Infrastructure:
+      type: object
+      required: [id, name, type, block, village, status, source_portal]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+        block:
+          type: string
+        village:
+          type: string
+        status:
+          type: string
+        capacity:
+          type: ["string", "null"]
+        latitude:
+          type: ["number", "null"]
+        longitude:
+          type: ["number", "null"]
+        source_portal:
+          type: string
+        source_url:
+          type: ["string", "null"]
+        last_updated:
+          type: ["string", "null"]
+
+    InfrastructureInput:
+      type: object
+      required: [name, type, block, village, status, source_portal]
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+        block:
+          type: string
+        village:
+          type: string
+        status:
+          type: string
+        capacity:
+          type: ["string", "null"]
+        latitude:
+          type: ["number", "null"]
+        longitude:
+          type: ["number", "null"]
+        source_portal:
+          type: string
+        source_url:
+          type: ["string", "null"]
+
+    InfrastructureSummary:
+      type: object
+      required: [by_type, by_block, total]
+      properties:
+        total:
+          type: integer
+        by_type:
+          type: array
+          items:
+            $ref: "#/components/schemas/CountByLabel"
+        by_block:
+          type: array
+          items:
+            $ref: "#/components/schemas/CountByLabel"
+
+    Complaint:
+      type: object
+      required:
+        - id
+        - title
+        - description
+        - complainant_name
+        - contact
+        - department
+        - block
+        - status
+        - created_at
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        complainant_name:
+          type: string
+        contact:
+          type: string
+        department:
+          type: string
+        block:
+          type: string
+        village:
+          type: ["string", "null"]
+        related_project_id:
+          type: ["integer", "null"]
+        status:
+          type: string
+        resolution_notes:
+          type: ["string", "null"]
+        created_at:
+          type: string
+        updated_at:
+          type: ["string", "null"]
+
+    ComplaintInput:
+      type: object
+      required: [title, description, complainant_name, contact, department, block]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        complainant_name:
+          type: string
+        contact:
+          type: string
+        department:
+          type: string
+        block:
+          type: string
+        village:
+          type: ["string", "null"]
+        related_project_id:
+          type: ["integer", "null"]
+
+    ComplaintsSummary:
+      type: object
+      required: [total, by_status, by_department]
+      properties:
+        total:
+          type: integer
+        by_status:
+          type: array
+          items:
+            $ref: "#/components/schemas/CountByLabel"
+        by_department:
+          type: array
+          items:
+            $ref: "#/components/schemas/CountByLabel"
+
+    AiQueryInput:
+      type: object
+      required: [question]
+      properties:
+        question:
+          type: string
+
+    AiQueryResponse:
+      type: object
+      required: [answer, sources]
+      properties:
+        answer:
+          type: string
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/AiSource"
+
+    AiSource:
+      type: object
+      required: [name, url, accessed_date]
+      properties:
+        name:
+          type: string
+        url:
+          type: string
+        accessed_date:
+          type: string
+
+    DataSource:
+      type: object
+      required: [id, name, url, category, update_frequency, reliability, legal_notes, last_checked]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        url:
+          type: string
+        category:
+          type: string
+        update_frequency:
+          type: string
+        reliability:
+          type: string
+        legal_notes:
+          type: string
+        last_checked:
+          type: string
+
+    CountByLabel:
+      type: object
+      required: [label, count]
+      properties:
+        label:
+          type: string
+        count:
+          type: integer
+        value:
+          type: ["number", "null"]
