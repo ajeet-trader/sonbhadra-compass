@@ -11,7 +11,11 @@ export default function Representatives() {
     <div className="space-y-8 animate-in fade-in duration-500">
       <div>
         <h1 className="text-3xl font-bold text-primary" data-testid="title-representatives">Elected Representatives</h1>
-        <p className="text-muted-foreground">MPs, MLAs and Local Body Leaders</p>
+        <p className="text-muted-foreground">MPs and MLAs for Sonbhadra district — Lok Sabha 2024 &amp; UP Vidhan Sabha 2022</p>
+      </div>
+
+      <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <strong>⚠ Data Note:</strong> Representative names and party affiliations are sourced from publicly available records. For authoritative data, verify with the <a href="https://results.eci.gov.in" target="_blank" rel="noopener noreferrer" className="underline font-medium">Election Commission of India (results.eci.gov.in)</a> and <a href="https://sansad.in" target="_blank" rel="noopener noreferrer" className="underline font-medium">Sansad.in</a>. Sonbhadra has 4 Vidhan Sabha seats: Duddhi (ST-277), Robertsganj (SC-278), Obra (279), Chopan (ST-280).
       </div>
 
       {isLoading ? (

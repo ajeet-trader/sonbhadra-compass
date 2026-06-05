@@ -15,6 +15,9 @@ import Infrastructure from "@/pages/infrastructure";
 import Complaints from "@/pages/complaints";
 import AIAssistant from "@/pages/ai-assistant";
 import DataSources from "@/pages/datasources";
+import BudgetAnalysis from "@/pages/budget-analysis";
+import RTIGuide from "@/pages/rti-guide";
+import BlockStats from "@/pages/block-stats";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -40,6 +43,9 @@ function Router() {
         <Route path="/complaints" component={Complaints} />
         <Route path="/ai-assistant" component={AIAssistant} />
         <Route path="/datasources" component={DataSources} />
+        <Route path="/budget-analysis" component={BudgetAnalysis} />
+        <Route path="/rti-guide" component={RTIGuide} />
+        <Route path="/block-stats" component={BlockStats} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

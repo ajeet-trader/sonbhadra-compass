@@ -9,7 +9,10 @@ import {
   BotMessageSquare, 
   Database,
   LayoutDashboard,
-  Menu
+  Menu,
+  BarChart3,
+  FileText,
+  Map
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -26,9 +29,12 @@ const navItems: NavItem[] = [
   { title: "Representatives", href: "/representatives", icon: Users },
   { title: "Projects", href: "/projects", icon: MapPin },
   { title: "Risk Dashboard", href: "/risk-dashboard", icon: AlertTriangle },
+  { title: "Budget Analysis", href: "/budget-analysis", icon: BarChart3 },
+  { title: "Block Statistics", href: "/block-stats", icon: Map },
   { title: "Infrastructure", href: "/infrastructure", icon: Building2 },
   { title: "Complaints", href: "/complaints", icon: MessageSquareWarning },
   { title: "AI Assistant", href: "/ai-assistant", icon: BotMessageSquare },
+  { title: "RTI Guide", href: "/rti-guide", icon: FileText },
   { title: "Data Sources", href: "/datasources", icon: Database },
 ];
 

@@ -173,7 +173,7 @@ router.get("/projects", async (req, res): Promise<void> => {
 
   const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
   const pageNum = Math.max(1, page ?? 1);
-  const limitNum = Math.min(100, Math.max(1, limit ?? 20));
+  const limitNum = Math.min(500, Math.max(1, limit ?? 20));
   const offset = (pageNum - 1) * limitNum;
 
   const [allProjects, countResult] = await Promise.all([
