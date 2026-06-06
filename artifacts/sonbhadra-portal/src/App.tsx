@@ -21,6 +21,7 @@ import BlockStats from "@/pages/block-stats";
 import About from "@/pages/about";
 import Tourism from "@/pages/tourism";
 import Economy from "@/pages/economy";
+import DistrictMap from "@/pages/district-map";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -52,6 +53,7 @@ function Router() {
         <Route path="/about" component={About} />
         <Route path="/tourism" component={Tourism} />
         <Route path="/economy" component={Economy} />
+        <Route path="/map" component={DistrictMap} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

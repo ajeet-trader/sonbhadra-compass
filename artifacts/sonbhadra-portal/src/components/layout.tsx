@@ -15,7 +15,8 @@ import {
   Map,
   Info,
   Compass,
-  Factory
+  Factory,
+  MapIcon
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -34,6 +35,7 @@ const navGroups = [
       { title: "About Sonbhadra", href: "/about", icon: Info },
       { title: "Economy & Industry", href: "/economy", icon: Factory },
       { title: "Tourism & Heritage", href: "/tourism", icon: Compass },
+      { title: "Interactive Map", href: "/map", icon: MapIcon },
     ],
   },
   {
