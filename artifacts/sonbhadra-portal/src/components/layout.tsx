@@ -12,7 +12,10 @@ import {
   Menu,
   BarChart3,
   FileText,
-  Map
+  Map,
+  Info,
+  Compass,
+  Factory
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -23,20 +26,50 @@ interface NavItem {
   icon: React.ElementType;
 }
 
-const navItems: NavItem[] = [
-  { title: "Overview", href: "/", icon: LayoutDashboard },
-  { title: "Governance", href: "/governance", icon: Building2 },
-  { title: "Representatives", href: "/representatives", icon: Users },
-  { title: "Projects", href: "/projects", icon: MapPin },
-  { title: "Risk Dashboard", href: "/risk-dashboard", icon: AlertTriangle },
-  { title: "Budget Analysis", href: "/budget-analysis", icon: BarChart3 },
-  { title: "Block Statistics", href: "/block-stats", icon: Map },
-  { title: "Infrastructure", href: "/infrastructure", icon: Building2 },
-  { title: "Complaints", href: "/complaints", icon: MessageSquareWarning },
-  { title: "AI Assistant", href: "/ai-assistant", icon: BotMessageSquare },
-  { title: "RTI Guide", href: "/rti-guide", icon: FileText },
-  { title: "Data Sources", href: "/datasources", icon: Database },
+const navGroups = [
+  {
+    label: "District Info",
+    items: [
+      { title: "Overview", href: "/", icon: LayoutDashboard },
+      { title: "About Sonbhadra", href: "/about", icon: Info },
+      { title: "Economy & Industry", href: "/economy", icon: Factory },
+      { title: "Tourism & Heritage", href: "/tourism", icon: Compass },
+    ],
+  },
+  {
+    label: "Governance",
+    items: [
+      { title: "Governance Directory", href: "/governance", icon: Building2 },
+      { title: "Representatives", href: "/representatives", icon: Users },
+    ],
+  },
+  {
+    label: "Projects & Budget",
+    items: [
+      { title: "Development Projects", href: "/projects", icon: MapPin },
+      { title: "Risk Dashboard", href: "/risk-dashboard", icon: AlertTriangle },
+      { title: "Budget Analysis", href: "/budget-analysis", icon: BarChart3 },
+      { title: "Block Statistics", href: "/block-stats", icon: Map },
+      { title: "Infrastructure", href: "/infrastructure", icon: Building2 },
+    ],
+  },
+  {
+    label: "Citizen Services",
+    items: [
+      { title: "Citizen Complaints", href: "/complaints", icon: MessageSquareWarning },
+      { title: "AI Assistant", href: "/ai-assistant", icon: BotMessageSquare },
+      { title: "RTI Filing Guide", href: "/rti-guide", icon: FileText },
+    ],
+  },
+  {
+    label: "Transparency",
+    items: [
+      { title: "Data Sources", href: "/datasources", icon: Database },
+    ],
+  },
 ];
+
+const navItems = navGroups.flatMap(g => g.items);
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
@@ -49,26 +82,31 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </Link>
       </div>
       <div className="flex-1 overflow-auto py-2">
-        <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = location === item.href || (item.href !== "/" && location.startsWith(item.href));
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                data-testid={`link-nav-${item.title.toLowerCase().replace(/\s+/g, "-")}`}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2 transition-all ${
-                  isActive 
-                    ? "bg-primary text-primary-foreground" 
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                }`}
-              >
-                <Icon className="h-4 w-4" />
-                {item.title}
-              </Link>
-            );
-          })}
+        <nav className="px-2 text-sm font-medium lg:px-4 space-y-4">
+          {navGroups.map((group) => (
+            <div key={group.label}>
+              <p className="px-3 py-1 text-xs font-semibold text-muted-foreground uppercase tracking-wider">{group.label}</p>
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const isActive = location === item.href || (item.href !== "/" && location.startsWith(item.href));
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    data-testid={`link-nav-${item.title.toLowerCase().replace(/\s+/g, "-")}`}
+                    className={`flex items-center gap-3 rounded-lg px-3 py-2 transition-all ${
+                      isActive
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    }`}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" />
+                    <span className="truncate">{item.title}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
         </nav>
       </div>
       <div className="mt-auto p-4 border-t">

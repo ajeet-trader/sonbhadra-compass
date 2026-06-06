@@ -18,6 +18,9 @@ import DataSources from "@/pages/datasources";
 import BudgetAnalysis from "@/pages/budget-analysis";
 import RTIGuide from "@/pages/rti-guide";
 import BlockStats from "@/pages/block-stats";
+import About from "@/pages/about";
+import Tourism from "@/pages/tourism";
+import Economy from "@/pages/economy";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -46,6 +49,9 @@ function Router() {
         <Route path="/budget-analysis" component={BudgetAnalysis} />
         <Route path="/rti-guide" component={RTIGuide} />
         <Route path="/block-stats" component={BlockStats} />
+        <Route path="/about" component={About} />
+        <Route path="/tourism" component={Tourism} />
+        <Route path="/economy" component={Economy} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

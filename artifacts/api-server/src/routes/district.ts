@@ -1,6 +1,5 @@
 import { Router, type IRouter } from "express";
 import { db, projectsTable } from "@workspace/db";
-import { notInArray } from "drizzle-orm";
 
 const router: IRouter = Router();
 
@@ -13,12 +12,31 @@ router.get("/district/overview", async (_req, res): Promise<void> => {
   res.json({
     name: "Sonbhadra",
     division: "Vindhyachal",
+    state: "Uttar Pradesh",
     area_km2: 6788,
-    population: 1862559,
-    tehsils: 4,
+    // 2011 Census: 18,62,559. 2026 projected ~23L (avg growth ~1.4%/yr)
+    population: 2310000,
+    population_year: 2026,
+    population_2011: 1862559,
+    population_2001: 1362792,
+    literacy_rate: 68.2,
+    literacy_2011: 60.6,
+    sex_ratio: 901,
+    sex_ratio_2011: 875,
+    tehsils: 5,
     blocks: 10,
     gram_panchayats: 1265,
+    villages: 1441,
     urban_bodies: 5,
+    // Geography
+    coordinates: "23.52°N–25.32°N, 82.17°E–83.33°E",
+    borders_states: ["Madhya Pradesh", "Chhattisgarh", "Jharkhand", "Bihar"],
+    unique_fact: "Only district in India sharing borders with 4 states",
+    rivers: ["Son", "Rihand", "Kanhar", "Belandur"],
+    major_reservoir: "Govind Ballabh Pant Sagar (Rihand Dam) — one of Asia's largest reservoirs",
+    // Administration
+    district_magistrate: "Badrinath Singh IAS",
+    // Projects
     total_projects: allProjects.length,
     active_projects: activeProjects.length,
     total_budget_crore: Math.round(totalBudget * 100) / 100,
@@ -30,29 +48,30 @@ router.get("/district/overview", async (_req, res): Promise<void> => {
 router.get("/district/governance", async (_req, res): Promise<void> => {
   res.json({
     tehsils: [
-      { id: 1, name: "Robertsganj", headquarters: "Robertsganj", sdm_name: "SDM Robertsganj" },
-      { id: 2, name: "Ghorawal", headquarters: "Ghorawal", sdm_name: "SDM Ghorawal" },
-      { id: 3, name: "Duddhi", headquarters: "Duddhi", sdm_name: "SDM Duddhi" },
-      { id: 4, name: "Obra", headquarters: "Obra", sdm_name: "SDM Obra" },
+      { id: 1, name: "Robertsganj", headquarters: "Robertsganj", sdm_name: "SDM Robertsganj", blocks: ["Robertsganj", "Koni"] },
+      { id: 2, name: "Ghorawal", headquarters: "Ghorawal", sdm_name: "SDM Ghorawal", blocks: ["Ghorawal"] },
+      { id: 3, name: "Dudhi", headquarters: "Dudhi", sdm_name: "SDM Dudhi", blocks: ["Dudhi", "Babhani"] },
+      { id: 4, name: "Obra", headquarters: "Obra", sdm_name: "SDM Obra", blocks: ["Obra", "Myorpur", "Anpara", "Shaktinagar"] },
+      { id: 5, name: "Chopan", headquarters: "Chopan", sdm_name: "SDM Chopan", blocks: ["Chopan"] },
     ],
     blocks: [
-      { id: 1, name: "Robertsganj", tehsil: "Robertsganj", bdo_name: "BDO Robertsganj", gram_panchayats: 126 },
-      { id: 2, name: "Ghorawal", tehsil: "Ghorawal", bdo_name: "BDO Ghorawal", gram_panchayats: 132 },
-      { id: 3, name: "Chatra", tehsil: "Ghorawal", bdo_name: "BDO Chatra", gram_panchayats: 118 },
-      { id: 4, name: "Nagwa", tehsil: "Robertsganj", bdo_name: "BDO Nagwa", gram_panchayats: 122 },
-      { id: 5, name: "Chopan", tehsil: "Duddhi", bdo_name: "BDO Chopan", gram_panchayats: 129 },
-      { id: 6, name: "Babhani", tehsil: "Duddhi", bdo_name: "BDO Babhani", gram_panchayats: 115 },
-      { id: 7, name: "Myorpur", tehsil: "Obra", bdo_name: "BDO Myorpur", gram_panchayats: 134 },
-      { id: 8, name: "Duddhi", tehsil: "Duddhi", bdo_name: "BDO Duddhi", gram_panchayats: 128 },
-      { id: 9, name: "Karma", tehsil: "Obra", bdo_name: "BDO Karma", gram_panchayats: 120 },
-      { id: 10, name: "Kone", tehsil: "Robertsganj", bdo_name: "BDO Kone", gram_panchayats: 121 },
+      { id: 1, name: "Robertsganj", tehsil: "Robertsganj", bdo_name: "BDO Robertsganj", gram_panchayats: 126, area_km2: 400 },
+      { id: 2, name: "Ghorawal",    tehsil: "Ghorawal",    bdo_name: "BDO Ghorawal",    gram_panchayats: 132, area_km2: 380 },
+      { id: 3, name: "Chopan",      tehsil: "Chopan",      bdo_name: "BDO Chopan",      gram_panchayats: 156, area_km2: 680 },
+      { id: 4, name: "Babhani",     tehsil: "Dudhi",       bdo_name: "BDO Babhani",     gram_panchayats: 143, area_km2: 440 },
+      { id: 5, name: "Myorpur",     tehsil: "Obra",        bdo_name: "BDO Myorpur",     gram_panchayats: 138, area_km2: 460 },
+      { id: 6, name: "Dudhi",       tehsil: "Dudhi",       bdo_name: "BDO Dudhi",       gram_panchayats: 178, area_km2: 890 },
+      { id: 7, name: "Koni",        tehsil: "Robertsganj", bdo_name: "BDO Koni",        gram_panchayats: 98,  area_km2: 350 },
+      { id: 8, name: "Anpara",      tehsil: "Obra",        bdo_name: "BDO Anpara",      gram_panchayats: 89,  area_km2: 310 },
+      { id: 9, name: "Obra",        tehsil: "Obra",        bdo_name: "BDO Obra",        gram_panchayats: 134, area_km2: 520 },
+      { id: 10, name: "Shaktinagar", tehsil: "Obra",       bdo_name: "BDO Shaktinagar", gram_panchayats: 76,  area_km2: 290 },
     ],
     urban_bodies: [
-      { id: 1, name: "Robertsganj Nagar Palika Parishad", type: "Nagar Palika Parishad", chairperson: "Chairperson Robertsganj" },
-      { id: 2, name: "Ghorawal Nagar Panchayat", type: "Nagar Panchayat", chairperson: "Chairperson Ghorawal" },
-      { id: 3, name: "Obra Nagar Panchayat", type: "Nagar Panchayat", chairperson: "Chairperson Obra" },
-      { id: 4, name: "Duddhi Nagar Panchayat", type: "Nagar Panchayat", chairperson: "Chairperson Duddhi" },
-      { id: 5, name: "Chopan Nagar Panchayat", type: "Nagar Panchayat", chairperson: "Chairperson Chopan" },
+      { id: 1, name: "Robertsganj Nagar Palika Parishad", type: "Nagar Palika Parishad", chairperson: "Elected Chairperson" },
+      { id: 2, name: "Ghorawal Nagar Panchayat",          type: "Nagar Panchayat",        chairperson: "Elected Chairperson" },
+      { id: 3, name: "Obra Nagar Panchayat",              type: "Nagar Panchayat",        chairperson: "Elected Chairperson" },
+      { id: 4, name: "Dudhi Nagar Panchayat",             type: "Nagar Panchayat",        chairperson: "Elected Chairperson" },
+      { id: 5, name: "Chopan Nagar Panchayat",            type: "Nagar Panchayat",        chairperson: "Elected Chairperson" },
     ],
   });
 });
