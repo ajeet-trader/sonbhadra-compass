@@ -69,7 +69,9 @@ export default function Governance() {
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
             <CardTitle>Public Officials Directory</CardTitle>
-            <CardDescription>Contact information for administrative officers</CardDescription>
+            <CardDescription>
+              All information sourced from official government channels · <strong>IAS/IPS officers are transferred frequently.</strong> Verify current postings at <a href="https://sonbhadra.nic.in" target="_blank" rel="noopener noreferrer" className="text-primary underline">sonbhadra.nic.in</a> · Only official office numbers shown, no personal contact details.
+            </CardDescription>
           </div>
           <div className="w-48">
             <Select value={roleFilter} onValueChange={setRoleFilter}>

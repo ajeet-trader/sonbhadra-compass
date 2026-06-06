@@ -23,19 +23,19 @@ function useCountUp(target: number, duration = 1200, started = true) {
 }
 
 const QUICK_LINKS = [
-  { href: "/projects", icon: MapPin, label: "Development Projects", sub: "143 projects tracked", color: "hover:border-primary hover:bg-muted/50" },
-  { href: "/budget-analysis", icon: Landmark, label: "Budget Analysis", sub: "₹1,215 Cr under tracking", color: "hover:border-primary hover:bg-muted/50" },
-  { href: "/block-stats", icon: MapPin, label: "Block Statistics", sub: "All 10 blocks at a glance", color: "hover:border-primary hover:bg-muted/50" },
+  { href: "/projects", icon: MapPin, label: "Development Projects", sub: "Public works tracked in this portal", color: "hover:border-primary hover:bg-muted/50" },
+  { href: "/budget-analysis", icon: Landmark, label: "Budget Analysis", sub: "Budget data from public project records", color: "hover:border-primary hover:bg-muted/50" },
+  { href: "/block-stats", icon: MapPin, label: "Block Statistics", sub: "Block-level data at a glance", color: "hover:border-primary hover:bg-muted/50" },
   { href: "/complaints", icon: MessageSquareWarning, label: "Citizen Complaints", sub: "Submit and track issues", color: "hover:border-accent hover:bg-accent/10" },
   { href: "/rti-guide", icon: BookOpen, label: "RTI Filing Guide", sub: "Know your right to information", color: "hover:border-primary hover:bg-muted/50" },
   { href: "/tourism", icon: Droplets, label: "Tourism & Heritage", sub: "GB Pant Sagar, forts, falls", color: "hover:border-primary hover:bg-muted/50" },
-  { href: "/economy", icon: Flame, label: "Industry & Economy", sub: "10,000+ MW power district", color: "hover:border-primary hover:bg-muted/50" },
-  { href: "/ai-assistant", icon: ShieldCheck, label: "AI Assistant", sub: "Ask questions in plain language", color: "hover:border-primary hover:bg-muted/50" },
+  { href: "/economy", icon: Flame, label: "Industry & Economy", sub: "6,700+ MW · NCL mines · minerals", color: "hover:border-primary hover:bg-muted/50" },
+  { href: "/ai-assistant", icon: ShieldCheck, label: "AI Assistant", sub: "District info Q&A (verify from official sources)", color: "hover:border-primary hover:bg-muted/50" },
 ];
 
 const IDENTITY_FACTS = [
   { emoji: "🗺️", fact: "Only district in India sharing borders with 4 states", detail: "Madhya Pradesh, Chhattisgarh, Jharkhand & Bihar" },
-  { emoji: "⚡", fact: "UP's energy capital — 10,000+ MW installed capacity", detail: "NTPC Rihand, Obra, Anpara, Renusagar & more" },
+  { emoji: "⚡", fact: "UP's energy capital — 6,700+ MW installed in district", detail: "NTPC Rihand, Obra, Anpara, Renusagar & adjacent plants" },
   { emoji: "💧", fact: "Govind Ballabh Pant Sagar — one of Asia's largest reservoirs", detail: "Rihand Dam, Chopan: ~10,600 km² catchment" },
   { emoji: "🏔️", fact: "Land of Son, Rihand, Kanhar & Belandur rivers", detail: "Vindhya & Kaimur ranges define this hilly district" },
 ];
@@ -70,10 +70,10 @@ export default function Home() {
           Sonbhadra District Transparency Portal
         </h1>
         <p className="text-green-100 max-w-2xl text-sm md:text-base" data-testid="text-home-subtitle">
-          Civic accountability dashboard for Sonbhadra — UP's energy capital, tribal heartland, and the only district in India bordering four states.
+          Civic information portal for Sonbhadra — UP's energy capital, tribal heartland, and the only district in India bordering four states. Not an official government website.
         </p>
         <div className="flex flex-wrap gap-4 pt-1 text-xs text-green-200">
-          <span>District Magistrate: <span className="font-semibold text-white">{overviewLoading ? "…" : overview?.district_magistrate ?? "Badrinath Singh IAS"}</span></span>
+          <span>District Magistrate: <span className="font-semibold text-white">{overviewLoading ? "…" : overview?.district_magistrate ?? "Badrinath Singh IAS"}</span> <span className="opacity-70">(as of June 2025 — verify at sonbhadra.nic.in)</span></span>
           <span>Last Updated: <span className="font-semibold text-white">{overviewLoading ? "…" : overview?.last_updated ?? new Date().toISOString().slice(0, 10)}</span></span>
           <span>Area: <span className="font-semibold text-white">{overview?.area_km2?.toLocaleString("en-IN") ?? "6,788"} km²</span></span>
         </div>
@@ -104,7 +104,7 @@ export default function Home() {
               <div className="text-2xl font-bold">₹{budget.toLocaleString("en-IN")} Cr</div>
             )}
             <p className="text-xs text-muted-foreground">
-              ₹{overview?.spent_budget_crore?.toLocaleString("en-IN")} Cr spent ({overview ? Math.round((overview.spent_budget_crore / overview.total_budget_crore) * 100) : 0}%)
+              ₹{overview?.spent_budget_crore?.toLocaleString("en-IN")} Cr spent ({overview ? Math.round((overview.spent_budget_crore / overview.total_budget_crore) * 100) : 0}%) · As tracked in this portal
             </p>
           </CardContent>
         </Card>
@@ -173,7 +173,7 @@ export default function Home() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><Info className="h-4 w-4" /> District at a Glance</CardTitle>
-            <CardDescription>Key administrative and demographic facts · data sources: Census of India, NIC</CardDescription>
+            <CardDescription>Key administrative and demographic facts · Sources: Census of India 2011, NIC · Estimates marked *</CardDescription>
           </CardHeader>
           <CardContent>
             <dl className="space-y-2 text-sm">
@@ -206,7 +206,7 @@ export default function Home() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">⚡ Energy & Industry Snapshot</CardTitle>
-            <CardDescription>Sonbhadra powers ~15–20% of Uttar Pradesh</CardDescription>
+            <CardDescription>Approx. 6,700+ MW installed in Sonbhadra district (estimate) · Source: CEA / UPPCL public data</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             {[

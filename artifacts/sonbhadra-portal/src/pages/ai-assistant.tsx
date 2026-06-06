@@ -1,11 +1,12 @@
 import { useState, useRef, useEffect } from "react";
 import { useQueryAiAssistant } from "@workspace/api-client-react";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Bot, User, Send, Loader2 } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Bot, User, Send, Loader2, Info } from "lucide-react";
 
 interface Message {
   role: "user" | "assistant";
@@ -18,7 +19,7 @@ export default function AIAssistant() {
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
-      content: "Namaskar. I am the Sonbhadra Civic AI Assistant. I can answer questions about district data, public projects, budgets, and government officials based on official records. How can I help you today?"
+      content: "Namaskar. I am the Sonbhadra Civic Information Assistant. I can answer questions about district data, public projects, and budgets based on publicly available records.\n\n⚠ Important: My responses are auto-generated and may contain errors. I do not represent the Government of Uttar Pradesh. Always verify from official sources. How can I help you today?"
     }
   ]);
   
@@ -62,8 +63,15 @@ export default function AIAssistant() {
     <div className="h-[calc(100vh-10rem)] max-h-[800px] flex flex-col space-y-4 animate-in fade-in duration-500">
       <div>
         <h1 className="text-3xl font-bold text-primary" data-testid="title-ai">Civic AI Assistant</h1>
-        <p className="text-muted-foreground">Ask questions in plain language backed by official data</p>
+        <p className="text-muted-foreground">Ask questions about Sonbhadra district data, projects, and public information</p>
       </div>
+
+      <Alert className="border-amber-200 bg-amber-50 text-amber-900 py-2">
+        <Info className="h-4 w-4 text-amber-600" />
+        <AlertDescription className="text-xs">
+          <strong>AI Disclaimer:</strong> Responses are generated automatically and may contain errors or outdated information. This AI does not represent the Government of Uttar Pradesh. Always verify from official sources: <a href="https://sonbhadra.nic.in" target="_blank" rel="noopener noreferrer" className="underline">sonbhadra.nic.in</a>. Do not rely on AI responses for legal, financial, or administrative decisions.
+        </AlertDescription>
+      </Alert>
 
       <Card className="flex flex-col flex-1 overflow-hidden border-2 shadow-sm">
         <ScrollArea className="flex-1 p-4" ref={scrollRef}>

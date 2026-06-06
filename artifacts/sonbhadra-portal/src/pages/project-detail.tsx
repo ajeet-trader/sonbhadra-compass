@@ -118,29 +118,33 @@ export default function ProjectDetail() {
 
             {(project.dpr_score || project.bur_score) && (
               <div className="pt-4 mt-4 border-t space-y-3">
-                <p className="text-sm font-semibold">Risk Metrics</p>
+                <div className="flex items-center justify-between">
+                  <p className="text-sm font-semibold">Progress Indicators</p>
+                  <span className="text-xs text-muted-foreground italic">Algorithmic estimates only</span>
+                </div>
                 {project.dpr_score !== null && (
                   <div className="flex justify-between items-center text-sm">
-                    <span className="flex items-center gap-2">
-                      DPR Score (Delay Risk)
+                    <span className="flex items-center gap-2 text-muted-foreground">
+                      Delay Progress Rate
                       <Info className="h-3 w-3 text-muted-foreground" />
                     </span>
-                    <Badge variant={project.dpr_score > 70 ? "destructive" : "outline"}>
+                    <Badge variant="outline">
                       {project.dpr_score}/100
                     </Badge>
                   </div>
                 )}
                 {project.bur_score !== null && (
                   <div className="flex justify-between items-center text-sm">
-                    <span className="flex items-center gap-2">
-                      BUR Score (Budget Utilisation Risk)
+                    <span className="flex items-center gap-2 text-muted-foreground">
+                      Budget Utilisation Rate
                       <Info className="h-3 w-3 text-muted-foreground" />
                     </span>
-                    <Badge variant={project.bur_score > 70 ? "destructive" : "outline"}>
+                    <Badge variant="outline">
                       {project.bur_score}/100
                     </Badge>
                   </div>
                 )}
+                <p className="text-xs text-muted-foreground italic">These are calculated estimates based on public data, not official government assessments.</p>
               </div>
             )}
             
