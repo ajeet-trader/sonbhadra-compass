@@ -29,13 +29,13 @@ const QUICK_LINKS = [
   { href: "/complaints", icon: MessageSquareWarning, label: "Citizen Complaints", sub: "Submit and track issues", color: "hover:border-accent hover:bg-accent/10" },
   { href: "/rti-guide", icon: BookOpen, label: "RTI Filing Guide", sub: "Know your right to information", color: "hover:border-primary hover:bg-muted/50" },
   { href: "/tourism", icon: Droplets, label: "Tourism & Heritage", sub: "GB Pant Sagar, forts, falls", color: "hover:border-primary hover:bg-muted/50" },
-  { href: "/economy", icon: Flame, label: "Industry & Economy", sub: "6,700+ MW · NCL mines · minerals", color: "hover:border-primary hover:bg-muted/50" },
+  { href: "/economy", icon: Flame, label: "Industry & Economy", sub: "Power plants · NCL coal mines · minerals", color: "hover:border-primary hover:bg-muted/50" },
   { href: "/ai-assistant", icon: ShieldCheck, label: "AI Assistant", sub: "District info Q&A (verify from official sources)", color: "hover:border-primary hover:bg-muted/50" },
 ];
 
 const IDENTITY_FACTS = [
   { emoji: "🗺️", fact: "Only district in India sharing borders with 4 states", detail: "Madhya Pradesh, Chhattisgarh, Jharkhand & Bihar" },
-  { emoji: "⚡", fact: "UP's energy capital — 6,700+ MW installed in district", detail: "NTPC Rihand, Obra, Anpara, Renusagar & adjacent plants" },
+  { emoji: "⚡", fact: "Major energy hub — hosts some of UP's largest power plants", detail: "NTPC Rihand (3,000 MW), Anpara (2,630 MW), Renusagar, Obra & others" },
   { emoji: "💧", fact: "Govind Ballabh Pant Sagar — one of Asia's largest reservoirs", detail: "Rihand Dam, Chopan: ~10,600 km² catchment" },
   { emoji: "🏔️", fact: "Land of Son, Rihand, Kanhar & Belandur rivers", detail: "Vindhya & Kaimur ranges define this hilly district" },
 ];
@@ -73,7 +73,7 @@ export default function Home() {
           Civic information portal for Sonbhadra — UP's energy capital, tribal heartland, and the only district in India bordering four states. Not an official government website.
         </p>
         <div className="flex flex-wrap gap-4 pt-1 text-xs text-green-200">
-          <span>District Magistrate: <span className="font-semibold text-white">{overviewLoading ? "…" : overview?.district_magistrate ?? "Badrinath Singh IAS"}</span> <span className="opacity-70">(as of June 2025 — verify at sonbhadra.nic.in)</span></span>
+          <span>District Magistrate: <span className="font-semibold text-white">{overviewLoading ? "…" : overview?.district_magistrate ?? "Charchit Gaur IAS"}</span> <span className="opacity-70">(as of June 2026 — verify at sonbhadra.nic.in)</span></span>
           <span>Last Updated: <span className="font-semibold text-white">{overviewLoading ? "…" : overview?.last_updated ?? new Date().toISOString().slice(0, 10)}</span></span>
           <span>Area: <span className="font-semibold text-white">{overview?.area_km2?.toLocaleString("en-IN") ?? "6,788"} km²</span></span>
         </div>
@@ -186,7 +186,7 @@ export default function Home() {
                 ["Literacy Rate (2026 est.)", "~68%"],
                 ["Sex Ratio (2011)", "875 per 1000 males"],
                 ["ST Population", "~21% (Gond, Kol, Baiga)"],
-                ["Tehsils", "5 (Robertsganj, Dudhi, Obra, Chopan, Ghorawal)"],
+                ["Tehsils", "4 (Robertsganj, Ghorawal, Dudhi, Obra)"],
                 ["Development Blocks", "10"],
                 ["Gram Panchayats", "1,265"],
                 ["Total Villages", "1,441"],
@@ -206,7 +206,7 @@ export default function Home() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">⚡ Energy & Industry Snapshot</CardTitle>
-            <CardDescription>Approx. 6,700+ MW installed in Sonbhadra district (estimate) · Source: CEA / UPPCL public data</CardDescription>
+            <CardDescription>Major power plants in Sonbhadra and adjoining area · Source: CEA / UPPCL / NTPC public data</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             {[

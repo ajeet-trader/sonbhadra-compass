@@ -54,7 +54,7 @@ export default function Economy() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
           { label: "Total Installed Capacity", value: `${totalMW.toLocaleString("en-IN")} MW`, sub: "Thermal + hydro (in/near district)", alert: false },
-          { label: "Share of UP Power Output", value: "~15–20%", sub: "Single district contribution", alert: false },
+          { label: "Share of UP Power Output", value: "Significant", sub: "Hosts multiple major thermal plants (est. — verify CEA)", alert: false },
           { label: "Coal Reserves", value: "~5 billion T", sub: "Singrauli–Sonbhadra coalfield", alert: false },
           { label: "Major PSUs / MNCs", value: "NTPC, NCL, Hindalco, UPRVUNL", sub: "Primary employers", alert: false },
         ].map(s => (

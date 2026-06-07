@@ -23,7 +23,7 @@ router.get("/district/overview", async (_req, res): Promise<void> => {
     literacy_2011: 60.6,
     sex_ratio: 901,
     sex_ratio_2011: 875,
-    tehsils: 5,
+    tehsils: 4,
     blocks: 10,
     gram_panchayats: 1265,
     villages: 1441,
@@ -35,7 +35,7 @@ router.get("/district/overview", async (_req, res): Promise<void> => {
     rivers: ["Son", "Rihand", "Kanhar", "Belandur"],
     major_reservoir: "Govind Ballabh Pant Sagar (Rihand Dam) — one of Asia's largest reservoirs",
     // Administration
-    district_magistrate: "Badrinath Singh IAS",
+    district_magistrate: "Charchit Gaur IAS",
     // Projects
     total_projects: allProjects.length,
     active_projects: activeProjects.length,
@@ -48,11 +48,10 @@ router.get("/district/overview", async (_req, res): Promise<void> => {
 router.get("/district/governance", async (_req, res): Promise<void> => {
   res.json({
     tehsils: [
-      { id: 1, name: "Robertsganj", headquarters: "Robertsganj", sdm_name: "SDM Robertsganj", blocks: ["Robertsganj", "Koni"] },
-      { id: 2, name: "Ghorawal", headquarters: "Ghorawal", sdm_name: "SDM Ghorawal", blocks: ["Ghorawal"] },
-      { id: 3, name: "Dudhi", headquarters: "Dudhi", sdm_name: "SDM Dudhi", blocks: ["Dudhi", "Babhani"] },
-      { id: 4, name: "Obra", headquarters: "Obra", sdm_name: "SDM Obra", blocks: ["Obra", "Myorpur", "Anpara", "Shaktinagar"] },
-      { id: 5, name: "Chopan", headquarters: "Chopan", sdm_name: "SDM Chopan", blocks: ["Chopan"] },
+      { id: 1, name: "Robertsganj", headquarters: "Robertsganj", sdm_name: "SDM Robertsganj (rotating — see sonbhadra.nic.in)", blocks: ["Robertsganj", "Koni"] },
+      { id: 2, name: "Ghorawal",    headquarters: "Ghorawal",    sdm_name: "SDM Ghorawal (rotating — see sonbhadra.nic.in)",    blocks: ["Ghorawal"] },
+      { id: 3, name: "Dudhi",       headquarters: "Dudhi",       sdm_name: "SDM Dudhi (rotating — see sonbhadra.nic.in)",       blocks: ["Dudhi", "Babhani", "Chopan"] },
+      { id: 4, name: "Obra",        headquarters: "Obra",        sdm_name: "SDM Obra (rotating — see sonbhadra.nic.in)",        blocks: ["Obra", "Myorpur", "Anpara", "Shaktinagar"] },
     ],
     blocks: [
       { id: 1, name: "Robertsganj", tehsil: "Robertsganj", bdo_name: "BDO Robertsganj", gram_panchayats: 126, area_km2: 400 },

@@ -70,6 +70,8 @@ export default function DistrictMap() {
     if (mapRef.current || !containerRef.current) return;
 
     import("leaflet").then((L) => {
+      if (!containerRef.current || mapRef.current) return;
+
       // Fix default marker icons broken by webpack/vite
       delete (L.Icon.Default.prototype as any)._getIconUrl;
       L.Icon.Default.mergeOptions({
@@ -78,7 +80,7 @@ export default function DistrictMap() {
         shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
       });
 
-      const map = L.map(containerRef.current!, { zoomControl: true, attributionControl: true })
+      const map = L.map(containerRef.current, { zoomControl: true, attributionControl: true })
         .setView([24.45, 83.05], 9);
 
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
