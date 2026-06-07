@@ -1,12 +1,12 @@
 import { useState, useRef, useEffect } from "react";
 import { useQueryAiAssistant } from "@workspace/api-client-react";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Bot, User, Send, Loader2, Info } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Bot, User, Send, Loader2, Info, AlertCircle, ExternalLink } from "lucide-react";
 
 interface Message {
   role: "user" | "assistant";
@@ -14,12 +14,20 @@ interface Message {
   sources?: { name: string; url: string; accessed_date: string }[];
 }
 
+const SUGGESTED_QUESTIONS = [
+  "What development projects are active in Robertsganj block?",
+  "How many schools are in Chopan block?",
+  "What is the total budget for Jal Jeevan Mission in Sonbhadra?",
+  "Which hospitals serve the Dudhi area?",
+  "What is the status of PMGSY roads in Babhani?",
+];
+
 export default function AIAssistant() {
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
-      content: "Namaskar. I am the Sonbhadra Civic Information Assistant. I can answer questions about district data, public projects, and budgets based on publicly available records.\n\n⚠ Important: My responses are auto-generated and may contain errors. I do not represent the Government of Uttar Pradesh. Always verify from official sources. How can I help you today?"
+      content: "Namaskar. I am the Sonbhadra Civic Information Assistant. I can answer questions about district infrastructure, public projects, schemes, and budgets based on publicly available records.\n\nI can help with questions about projects, schools, hospitals, roads, elected representatives, and more.\n\nHow can I help you today?"
     }
   ]);
   
@@ -37,7 +45,7 @@ export default function AIAssistant() {
       onError: () => {
         setMessages(prev => [...prev, { 
           role: "assistant", 
-          content: "I'm sorry, I encountered an error accessing the civic databases. Please try again." 
+          content: "I encountered an error accessing the civic databases. Please try again, or visit sonbhadra.nic.in for official district information." 
         }]);
       }
     }
@@ -49,31 +57,63 @@ export default function AIAssistant() {
     }
   }, [messages]);
 
-  const handleSend = () => {
-    if (!input.trim() || aiMutation.isPending) return;
+  const handleSend = (text?: string) => {
+    const msg = (text ?? input).trim();
+    if (!msg || aiMutation.isPending) return;
     
-    const userMsg = input.trim();
-    setMessages(prev => [...prev, { role: "user", content: userMsg }]);
+    setMessages(prev => [...prev, { role: "user", content: msg }]);
     setInput("");
     
-    aiMutation.mutate({ data: { question: userMsg } });
+    aiMutation.mutate({ data: { question: msg } });
   };
 
   return (
-    <div className="h-[calc(100vh-10rem)] max-h-[800px] flex flex-col space-y-4 animate-in fade-in duration-500">
+    <div className="h-[calc(100vh-10rem)] max-h-[860px] flex flex-col space-y-4 animate-in fade-in duration-500">
       <div>
         <h1 className="text-3xl font-bold text-primary" data-testid="title-ai">Civic AI Assistant</h1>
-        <p className="text-muted-foreground">Ask questions about Sonbhadra district data, projects, and public information</p>
+        <p className="text-muted-foreground">Ask questions about Sonbhadra district data, projects, infrastructure, and public information</p>
       </div>
 
-      <Alert className="border-amber-200 bg-amber-50 text-amber-900 py-2">
-        <Info className="h-4 w-4 text-amber-600" />
-        <AlertDescription className="text-xs">
-          <strong>AI Disclaimer:</strong> Responses are generated automatically and may contain errors or outdated information. This AI does not represent the Government of Uttar Pradesh. Always verify from official sources: <a href="https://sonbhadra.nic.in" target="_blank" rel="noopener noreferrer" className="underline">sonbhadra.nic.in</a>. Do not rely on AI responses for legal, financial, or administrative decisions.
-        </AlertDescription>
+      {/* Persistent AI Disclaimer */}
+      <Alert className="border-amber-300 bg-amber-50 text-amber-900">
+        <AlertCircle className="h-4 w-4 text-amber-600 flex-shrink-0" />
+        <div>
+          <AlertTitle className="text-amber-800 font-semibold text-sm">Important AI Disclaimer</AlertTitle>
+          <AlertDescription className="text-xs leading-relaxed space-y-1 mt-1">
+            <p><strong>Responses are auto-generated and may contain errors, outdated data, or inaccuracies.</strong> This AI does not represent the Government of Uttar Pradesh or any official authority.</p>
+            <p>Do not rely on AI responses for legal, financial, administrative, or medical decisions. For governance matters, always verify through official sources:</p>
+            <div className="flex flex-wrap gap-2 mt-1">
+              <a href="https://sonbhadra.nic.in" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 font-semibold underline text-amber-900 hover:text-amber-700">
+                <ExternalLink className="h-2.5 w-2.5" /> sonbhadra.nic.in
+              </a>
+              <a href="https://jansunwai.up.nic.in" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 font-semibold underline text-amber-900 hover:text-amber-700">
+                <ExternalLink className="h-2.5 w-2.5" /> jansunwai.up.nic.in (Grievances)
+              </a>
+              <a href="https://up.gov.in" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 font-semibold underline text-amber-900 hover:text-amber-700">
+                <ExternalLink className="h-2.5 w-2.5" /> up.gov.in
+              </a>
+            </div>
+          </AlertDescription>
+        </div>
       </Alert>
 
       <Card className="flex flex-col flex-1 overflow-hidden border-2 shadow-sm">
+        <CardHeader className="p-3 border-b bg-muted/20 flex-shrink-0">
+          <div className="flex flex-wrap gap-2">
+            <span className="text-xs text-muted-foreground self-center">Suggested:</span>
+            {SUGGESTED_QUESTIONS.map((q) => (
+              <button
+                key={q}
+                onClick={() => handleSend(q)}
+                disabled={aiMutation.isPending}
+                className="text-xs px-2 py-1 rounded border border-primary/30 text-primary bg-primary/5 hover:bg-primary/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {q}
+              </button>
+            ))}
+          </div>
+        </CardHeader>
+
         <ScrollArea className="flex-1 p-4" ref={scrollRef}>
           <div className="space-y-6 max-w-3xl mx-auto">
             {messages.map((msg, i) => (
@@ -108,11 +148,18 @@ export default function AIAssistant() {
                           className="hover:opacity-80 transition-opacity"
                         >
                           <Badge variant="outline" className="text-xs bg-background">
+                            <ExternalLink className="h-2.5 w-2.5 mr-1" />
                             Source: {source.name}
                           </Badge>
                         </a>
                       ))}
                     </div>
+                  )}
+
+                  {msg.role === "assistant" && i > 0 && (
+                    <p className="text-xs text-muted-foreground mt-1 italic">
+                      AI-generated · Verify from official sources before acting on this information
+                    </p>
                   )}
                 </div>
               </div>
@@ -131,13 +178,13 @@ export default function AIAssistant() {
           </div>
         </ScrollArea>
         
-        <CardFooter className="p-4 border-t bg-muted/20">
+        <CardFooter className="p-4 border-t bg-muted/20 flex-col gap-2">
           <form 
             onSubmit={(e) => { e.preventDefault(); handleSend(); }} 
             className="flex w-full gap-2 max-w-3xl mx-auto"
           >
             <Input 
-              placeholder="e.g. How much budget is allocated for roads in Robertsganj?" 
+              placeholder="e.g. How many schools are in Chopan block?" 
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={aiMutation.isPending}
@@ -153,6 +200,10 @@ export default function AIAssistant() {
               <span className="sr-only">Send</span>
             </Button>
           </form>
+          <p className="text-xs text-muted-foreground text-center max-w-3xl mx-auto">
+            <Info className="h-3 w-3 inline mr-1" />
+            AI responses may contain errors. Always verify important decisions through official government sources.
+          </p>
         </CardFooter>
       </Card>
     </div>

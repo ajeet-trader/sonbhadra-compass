@@ -1,0 +1,398 @@
+SONBHADRA COMPASS – COMPREHENSIVE PHASE-2 AUDIT & IMPLEMENTATION
+
+You are working on an existing production-grade Sonbhadra district information portal.
+
+Your task is NOT to redesign the application.
+
+Your task is to perform a complete data, architecture, UX, governance, and content enhancement implementation while preserving existing functionality.
+
+PRIMARY OBJECTIVE
+
+Transform the portal from:
+
+Information Demo Portal
+
+into
+
+Comprehensive Sonbhadra Knowledge Platform
+
+with significantly richer datasets, better source attribution, improved legal safety, improved governance data, and enhanced public utility.
+
+TASK 1 — INFRASTRUCTURE PAGE EXPANSION
+
+Current infrastructure page shows only a small subset of district infrastructure.
+
+Audit existing infrastructure dataset and expand it significantly.
+
+Target:
+
+Minimum 300+ infrastructure records
+Preferred 500+ records
+
+Include:
+
+Education
+Primary Schools
+Junior Schools
+Inter Colleges
+Degree Colleges
+Polytechnic Institutes
+ITIs
+Navodaya Schools
+Kendriya Vidyalaya
+Universities
+Health
+District Hospital
+CHCs
+PHCs
+Health Sub Centres
+Trauma Centres
+Blood Banks
+Power
+NTPC facilities
+Thermal plants
+Hydropower assets
+Substations
+Transmission infrastructure
+Transport
+Railway stations
+Major roads
+Bus stations
+Bridges
+Administration
+Tehsil offices
+Block offices
+Police stations
+Fire stations
+Courts
+Water
+Dams
+Reservoirs
+Irrigation assets
+Drinking water schemes
+
+Every infrastructure record should contain:
+
+name
+category
+subcategory
+location
+block
+tehsil
+description
+source
+lastVerified
+TASK 2 — PROJECTS DATABASE EXPANSION
+
+Current projects page appears data-limited.
+
+Audit current project records.
+
+Expand project dataset to include:
+
+Central Schemes
+PMGSY
+PMAY
+Jal Jeevan Mission
+Swachh Bharat
+MGNREGA
+National Health Mission
+State Projects
+UP Infrastructure Projects
+Education Projects
+Health Projects
+Energy Sector Projects
+NTPC
+NCL
+UPRVUNL
+Hydropower
+CSR Projects
+NCL CSR
+NTPC CSR
+Adani CSR
+Other major contributors
+
+Target:
+
+Minimum 300+ project records
+
+Each project should include:
+
+title
+department
+location
+block
+tehsil
+status
+sector
+estimatedCost
+source
+lastUpdated
+TASK 3 — OFFICIALS & GOVERNANCE HARDENING
+
+Officials change frequently.
+
+Current system appears to store names directly.
+
+Refactor governance model.
+
+Store:
+
+designation
+office
+officialName
+officialWebsite
+officialSource
+lastVerified
+verificationStatus
+
+Add:
+
+Last Verified Date
+Source Link
+Verification Status
+
+to UI.
+
+Add warning:
+
+Officials may change due to transfers.
+Please verify through official government sources.
+TASK 4 — REPRESENTATIVES PAGE AUDIT
+
+Audit all:
+
+MP
+MLA
+MLC
+
+records.
+
+Verify against:
+
+Election Commission of India
+UP Legislative Assembly
+Official parliamentary records
+
+Correct any outdated records.
+
+Display:
+
+Constituency
+Party
+Term
+Official Source
+Last Verified
+TASK 5 — CITIZEN COMPLAINTS RESTRUCTURE
+
+Current complaint implementation creates legal and maintenance risk.
+
+Convert page into:
+
+Official Grievance Directory
+
+Include:
+
+Government
+Jansunwai
+CPGRAMS
+CM Helpline 1076
+Police
+Emergency 112
+Women Helpline
+Cyber Crime Portal
+Utilities
+Electricity Complaint Portal
+Water Complaint Portal
+Public Services
+Road complaints
+Sanitation complaints
+
+For every item provide:
+
+Official website
+Helpline
+Description
+
+DO NOT collect complaint data directly.
+
+Redirect users to official systems.
+
+TASK 6 — DATA SOURCES EXPANSION
+
+Current source registry is good.
+
+Expand significantly.
+
+Create categorized source registry:
+
+Government
+Sonbhadra NIC
+UP Government
+India.gov.in
+Elections
+ECI
+Parliament
+Statistics
+Census
+NITI Aayog
+Development
+PMGSY
+Jal Jeevan Mission
+Energy
+NTPC
+NCL
+Health
+NHM
+Health Department
+Education
+UDISE
+Education Department
+
+Target:
+
+100+ verified sources
+
+Every source should have:
+
+name
+category
+url
+description
+reliabilityScore
+lastVerified
+TASK 7 — DISTRICT STRUCTURE VALIDATION
+
+Audit:
+
+Tehsils
+Blocks
+Gram Panchayats
+Villages
+
+Verify against:
+
+Sonbhadra NIC
+Census
+Government records
+
+Create one canonical district structure source.
+
+Prevent conflicting numbers across pages.
+
+TASK 8 — AI ASSISTANT SAFETY
+
+Add persistent disclaimer:
+
+AI responses may contain outdated information.
+Verify important decisions through official sources.
+
+For governance-related responses:
+
+Show source references whenever available.
+
+TASK 9 — SEARCH IMPROVEMENTS
+
+Upgrade search to include:
+
+Infrastructure
+Projects
+Officials
+Representatives
+Tourism
+Sources
+
+Support:
+
+Block search
+Tehsil search
+Village search
+Department search
+TASK 10 — ANALYTICS & INSIGHTS
+
+Add optional district insights section.
+
+Examples:
+
+Infrastructure by sector
+Projects by department
+Projects by block
+Health facility distribution
+Education facility distribution
+
+Use charts only if existing architecture supports them.
+
+TASK 11 — LEGAL SAFETY AUDIT
+
+Audit entire application.
+
+Remove or avoid:
+
+Corruption
+Fraud
+Scam
+Criminal
+Illegal
+Blacklisted
+Misconduct
+
+unless directly quoted from official sources.
+
+Add clear disclaimer where required.
+
+TASK 12 — UX ENHANCEMENTS
+
+Improve:
+
+Mobile responsiveness
+Loading states
+Empty states
+Source attribution visibility
+Last updated indicators
+
+Add:
+
+Source
+Last Verified
+Last Updated
+
+throughout the portal.
+
+TASK 13 — FINAL DELIVERABLE
+
+After implementation provide:
+
+1. File-by-file change report
+
+Include:
+
+Modified files
+New files
+Deleted files
+2. Dataset statistics
+
+Show:
+
+Infrastructure records count
+Project records count
+Officials count
+Representatives count
+Sources count
+3. Remaining gaps
+
+List anything still requiring manual verification.
+
+4. Launch readiness score
+
+Score:
+
+Data completeness
+Accuracy
+Legal safety
+UX
+Performance
+Overall readiness
+
+Do not stop after analysis.
+
+Implement changes wherever possible and generate the final implementation report.
