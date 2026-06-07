@@ -111,9 +111,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
           ))}
         </nav>
       </div>
-      <div className="mt-auto p-4 border-t">
+      <div className="mt-auto p-4 border-t space-y-1">
         <p className="text-xs text-muted-foreground text-center" data-testid="text-disclaimer">
-          Civic transparency portal using publicly available data. Not an official government website.
+          Civic transparency portal. Data compiled from public sources. <strong>Not an official government website.</strong>
+        </p>
+        <p className="text-xs text-muted-foreground text-center">
+          Always verify with{" "}
+          <a href="https://sonbhadra.nic.in" target="_blank" rel="noopener noreferrer" className="underline hover:text-foreground">sonbhadra.nic.in</a>
         </p>
       </div>
     </div>

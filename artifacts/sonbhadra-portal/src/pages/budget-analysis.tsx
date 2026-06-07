@@ -98,7 +98,7 @@ export default function BudgetAnalysis() {
     <div className="space-y-8 animate-in fade-in duration-500">
       <div>
         <h1 className="text-3xl font-bold text-primary">Budget Analysis</h1>
-        <p className="text-muted-foreground">Department-wise and block-wise fund allocation and utilisation</p>
+        <p className="text-muted-foreground">Department-wise and block-wise fund allocation and utilisation — based on portal-tracked development projects (PMGSY, JJM, PMAY-G, MGNREGA &amp; others). This is <strong>not</strong> the official district or state government budget statement.</p>
       </div>
 
       {/* Summary strip */}

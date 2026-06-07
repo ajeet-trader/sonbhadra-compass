@@ -63,7 +63,7 @@ const USEFUL_LINKS = [
   { label: "CIC – Central Information Commission", url: "https://cic.gov.in", note: "Second appeal for central PTI matters" },
   { label: "UP State Information Commission", url: "https://upsic.up.nic.in", note: "Second appeal for UP state matters" },
   { label: "ECI – Voter Info / Representative Queries", url: "https://voters.eci.gov.in", note: "Verify elected representatives data" },
-  { label: "CAG Reports – UP Audit Findings", url: "https://cag.gov.in/en/state/uttar-pradesh", note: "Audit irregularities in UP schemes" },
+  { label: "CAG Reports – UP (Comptroller & Auditor General)", url: "https://cag.gov.in/en/state/uttar-pradesh", note: "Budget utilization records and audit reports for UP schemes" },
 ];
 
 export default function RTIGuide() {

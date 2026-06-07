@@ -86,7 +86,7 @@ const SPOTS = [
     block: "Robertsganj",
     lat: 24.6890, lng: 83.0890,
     highlight: false,
-    desc: "The ghats on the Son River at Robertsganj are popular for evening walks, religious activities, and watching river dolphins (Gangetic dolphins have been spotted in this stretch). Peaceful riverside setting.",
+    desc: "The ghats on the Son River at Robertsganj are popular for evening walks and religious activities. The Ganges river dolphin (Platanista gangetica, an endangered species) is native to the Ganges–Son basin; presence in the Son River has been reported by wildlife observers. Peaceful riverside setting.",
     best_time: "October – March",
     distance_varanasi: "~100 km",
     tags: ["River", "Sunrise", "Pilgrimage"],

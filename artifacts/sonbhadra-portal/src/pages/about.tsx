@@ -28,10 +28,9 @@ const RIVERS = [
 
 const TEHSILS = [
   { name: "Robertsganj", area: "~1,350 km²", villages: 312, blocks: "Robertsganj, Koni", note: "District HQ" },
-  { name: "Dudhi", area: "~1,800 km²", villages: 298, blocks: "Dudhi, Babhani", note: "Largest tehsil by area; forested tribal zone" },
-  { name: "Obra", area: "~1,580 km²", villages: 287, blocks: "Obra, Myorpur, Anpara, Shaktinagar", note: "Industrial tehsil — power plants" },
-  { name: "Chopan", area: "~1,200 km²", villages: 265, blocks: "Chopan", note: "Tribal; Churk cement; Rihand Dam side" },
-  { name: "Ghorawal", area: "~858 km²", villages: 279, blocks: "Ghorawal", note: "Son river belt; agriculture zone" },
+  { name: "Ghorawal",    area: "~858 km²",   villages: 279, blocks: "Ghorawal",                            note: "Son river belt; agriculture zone" },
+  { name: "Dudhi",       area: "~3,000 km²", villages: 563, blocks: "Dudhi, Babhani, Chopan",              note: "Largest tehsil by area; forested tribal zone; includes Chopan sub-division" },
+  { name: "Obra",        area: "~1,580 km²", villages: 287, blocks: "Obra, Myorpur, Anpara, Shaktinagar",  note: "Industrial tehsil — power plants" },
 ];
 
 export default function About() {
@@ -71,7 +70,7 @@ export default function About() {
           { label: "Population 2026*", value: "~23.1 lakh", sub: "18.6L in 2011 Census" },
           { label: "Literacy 2026*", value: "~68%", sub: "60.6% in 2011" },
           { label: "ST Population", value: "~21%", sub: "Gond, Kol, Baiga tribes" },
-          { label: "Tehsils", value: "5", sub: "Robertsganj, Dudhi, Obra…" },
+          { label: "Tehsils", value: "4", sub: "Robertsganj, Ghorawal, Dudhi, Obra" },
           { label: "Dev. Blocks", value: "10", sub: "All blocks below" },
           { label: "Villages", value: "1,441", sub: "1,265 Gram Panchayats" },
         ].map(f => (
@@ -173,7 +172,7 @@ export default function About() {
       {/* Tehsils table */}
       <Card>
         <CardHeader>
-          <CardTitle>Administrative Structure — 5 Tehsils</CardTitle>
+          <CardTitle>Administrative Structure — 4 Tehsils · Source: sonbhadra.nic.in (Jun 2026)</CardTitle>
         </CardHeader>
         <CardContent className="overflow-x-auto">
           <table className="w-full text-sm">

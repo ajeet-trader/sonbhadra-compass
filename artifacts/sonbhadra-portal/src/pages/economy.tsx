@@ -47,7 +47,7 @@ export default function Economy() {
     <div className="space-y-8 animate-in fade-in duration-500">
       <div>
         <h1 className="text-3xl font-bold text-primary">Economy & Industry</h1>
-        <p className="text-muted-foreground">Sonbhadra — UP's industrial powerhouse, energy capital, and mineral-rich district</p>
+        <p className="text-muted-foreground">Sonbhadra — UP's major industrial hub, significant energy-generating district, and mineral-rich region · Data: CEA / NTPC / NCL public records</p>
       </div>
 
       {/* Key facts */}
@@ -72,7 +72,7 @@ export default function Economy() {
       <Card>
         <CardHeader>
           <CardTitle>⚡ Power Plant Installed Capacity (MW)</CardTitle>
-          <CardDescription>Total ~{totalMW.toLocaleString("en-IN")} MW — makes Sonbhadra region one of India's most energy-dense districts</CardDescription>
+          <CardDescription>Combined installed capacity of plants in or operationally associated with the Sonbhadra–Singrauli region: ~{totalMW.toLocaleString("en-IN")} MW (note: some plants like Vindhyachal and Singrauli STPS straddle district/state boundaries — see table). Source: NTPC / UPRVUNL public disclosures; CEA installed capacity report.</CardDescription>
         </CardHeader>
         <CardContent>
           <ResponsiveContainer width="100%" height={280}>

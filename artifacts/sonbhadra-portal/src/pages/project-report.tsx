@@ -72,7 +72,7 @@ export default function ProjectReport() {
   const overallRisk = Math.round((dprScore + burScore) / 2);
 
   const riskLabel =
-    overallRisk >= 75 ? "HIGH RISK" : overallRisk >= 50 ? "MEDIUM RISK" : "LOW RISK";
+    overallRisk >= 75 ? "High Delay Score" : overallRisk >= 50 ? "Moderate Delay Score" : "On Track";
   const riskColor =
     overallRisk >= 75 ? "#dc2626" : overallRisk >= 50 ? "#d97706" : "#16a34a";
 
@@ -175,12 +175,12 @@ export default function ProjectReport() {
               </div>
 
               <div className="space-y-4">
-                <p className="text-xs text-gray-500 uppercase tracking-wide">Risk Indicators</p>
-                <RiskBar score={dprScore} label="DPR — Delay Risk Score" />
-                <RiskBar score={burScore} label="BUR — Budget Utilisation Risk" />
+                <p className="text-xs text-gray-500 uppercase tracking-wide">Performance Indicators (Portal Estimate)</p>
+                <RiskBar score={dprScore} label="Delay Progress Score (DPS)" />
+                <RiskBar score={burScore} label="Budget Utilisation Score (BUS)" />
                 <div className="pt-2 border-t border-gray-100">
                   <div className="flex justify-between text-sm">
-                    <span className="font-medium">Overall Risk Score</span>
+                    <span className="font-medium">Combined Score</span>
                     <span className="font-bold" style={{ color: riskColor }}>
                       {overallRisk}/100
                     </span>
