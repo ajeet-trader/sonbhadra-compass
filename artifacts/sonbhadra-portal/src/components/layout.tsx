@@ -1,12 +1,12 @@
-import React from "react";
-import { Link, useLocation } from "wouter";
-import { 
-  Building2, 
-  Users, 
-  MapPin, 
-  AlertTriangle, 
-  MessageSquareWarning, 
-  BotMessageSquare, 
+import React, { useState } from "react";
+import { Link, useLocation, useRoute } from "wouter";
+import {
+  Building2,
+  Users,
+  MapPin,
+  AlertTriangle,
+  MessageSquareWarning,
+  BotMessageSquare,
   Database,
   LayoutDashboard,
   Menu,
@@ -16,16 +16,15 @@ import {
   Info,
   Compass,
   Factory,
-  MapIcon
+  MapIcon,
+  Search,
+  PieChart,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-
-interface NavItem {
-  title: string;
-  href: string;
-  icon: React.ElementType;
-}
+import { Input } from "@/components/ui/input";
+import { useLocation as useWouterLocation } from "wouter";
 
 const navGroups = [
   {
@@ -49,6 +48,7 @@ const navGroups = [
     label: "Projects & Budget",
     items: [
       { title: "Development Projects", href: "/projects", icon: MapPin },
+      { title: "Scheme Analytics", href: "/scheme-analytics", icon: PieChart },
       { title: "Risk Dashboard", href: "/risk-dashboard", icon: AlertTriangle },
       { title: "Budget Analysis", href: "/budget-analysis", icon: BarChart3 },
       { title: "Block Statistics", href: "/block-stats", icon: Map },
@@ -71,7 +71,35 @@ const navGroups = [
   },
 ];
 
-const navItems = navGroups.flatMap(g => g.items);
+function GlobalSearch() {
+  const [query, setQuery] = useState("");
+  const [, navigate] = useWouterLocation();
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (query.trim()) {
+      navigate(`/projects?search=${encodeURIComponent(query.trim())}`);
+      setQuery("");
+    }
+  };
+
+  return (
+    <form onSubmit={handleSearch} className="relative w-full max-w-xs">
+      <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+      <Input
+        value={query}
+        onChange={e => setQuery(e.target.value)}
+        placeholder="Search projects…"
+        className="pl-8 h-8 text-sm bg-background"
+      />
+      {query && (
+        <button type="button" onClick={() => setQuery("")} className="absolute right-2 top-2 text-muted-foreground hover:text-foreground">
+          <X className="h-3.5 w-3.5" />
+        </button>
+      )}
+    </form>
+  );
+}
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
@@ -129,7 +157,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <SidebarContent />
       </div>
       <div className="flex flex-col">
-        <header className="flex h-14 items-center gap-4 border-b bg-muted/40 px-4 lg:h-[60px] lg:px-6 md:hidden">
+        <header className="flex h-14 items-center gap-4 border-b bg-muted/40 px-4 lg:h-[60px] lg:px-6">
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="outline" size="icon" className="shrink-0 md:hidden" data-testid="button-mobile-menu">
@@ -141,7 +169,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <SidebarContent />
             </SheetContent>
           </Sheet>
-          <div className="w-full flex-1">
+          <div className="flex-1 hidden md:flex">
+            <GlobalSearch />
+          </div>
+          <div className="flex md:hidden flex-1 items-center">
             <span className="font-semibold text-primary">Sonbhadra Portal</span>
           </div>
         </header>

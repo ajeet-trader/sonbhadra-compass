@@ -1,10 +1,11 @@
-import React, { useEffect, useRef, useState } from "react";
-import { useGetDistrictOverview, useGetProjectsSummary, useGetRiskIndicators } from "@workspace/api-client-react";
+import React, { useEffect, useRef, useState, useMemo } from "react";
+import { useGetDistrictOverview, useGetProjectsSummary, useGetRiskIndicators, useListProjects } from "@workspace/api-client-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "wouter";
-import { ArrowRight, MapPin, AlertTriangle, MessageSquareWarning, Landmark, Droplets, Flame, ShieldCheck, BookOpen, Info } from "lucide-react";
+import { ArrowRight, MapPin, AlertTriangle, MessageSquareWarning, Landmark, Droplets, Flame, ShieldCheck, BookOpen, Info, TrendingUp, BarChart3 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 
 function useCountUp(target: number, duration = 1200, started = true) {
   const [count, setCount] = useState(0);
@@ -22,27 +23,35 @@ function useCountUp(target: number, duration = 1200, started = true) {
   return count;
 }
 
+const STATUS_COLORS: Record<string, string> = {
+  "On Track": "#40916c",
+  "Completed": "#1a3a2a",
+  "Delayed": "#dc2626",
+  "Cancelled": "#9ca3af",
+};
+
 const QUICK_LINKS = [
-  { href: "/projects", icon: MapPin, label: "Development Projects", sub: "Public works tracked in this portal", color: "hover:border-primary hover:bg-muted/50" },
-  { href: "/budget-analysis", icon: Landmark, label: "Budget Analysis", sub: "Budget data from public project records", color: "hover:border-primary hover:bg-muted/50" },
-  { href: "/block-stats", icon: MapPin, label: "Block Statistics", sub: "Block-level data at a glance", color: "hover:border-primary hover:bg-muted/50" },
-  { href: "/complaints", icon: MessageSquareWarning, label: "Citizen Complaints", sub: "Submit and track issues", color: "hover:border-accent hover:bg-accent/10" },
-  { href: "/rti-guide", icon: BookOpen, label: "RTI Filing Guide", sub: "Know your right to information", color: "hover:border-primary hover:bg-muted/50" },
-  { href: "/tourism", icon: Droplets, label: "Tourism & Heritage", sub: "GB Pant Sagar, forts, falls", color: "hover:border-primary hover:bg-muted/50" },
-  { href: "/economy", icon: Flame, label: "Industry & Economy", sub: "Power plants · NCL coal mines · minerals", color: "hover:border-primary hover:bg-muted/50" },
-  { href: "/ai-assistant", icon: ShieldCheck, label: "AI Assistant", sub: "District info Q&A (verify from official sources)", color: "hover:border-primary hover:bg-muted/50" },
+  { href: "/projects", icon: MapPin, label: "Development Projects", sub: "All tracked public works", accent: false },
+  { href: "/scheme-analytics", icon: BarChart3, label: "Scheme Analytics", sub: "PMGSY · JJM · PMAY-G · MGNREGA", accent: false },
+  { href: "/budget-analysis", icon: Landmark, label: "Budget Analysis", sub: "Dept & block-wise spend", accent: false },
+  { href: "/block-stats", icon: TrendingUp, label: "Block Statistics", sub: "10-block performance view", accent: false },
+  { href: "/complaints", icon: MessageSquareWarning, label: "Citizen Complaints", sub: "Submit and track issues privately", accent: true },
+  { href: "/rti-guide", icon: BookOpen, label: "RTI Filing Guide", sub: "Know your right to information", accent: false },
+  { href: "/economy", icon: Flame, label: "Industry & Economy", sub: "Power plants · NCL coal · minerals", accent: false },
+  { href: "/ai-assistant", icon: ShieldCheck, label: "AI Assistant", sub: "District Q&A (verify from official sources)", accent: false },
 ];
 
 const IDENTITY_FACTS = [
   { emoji: "🗺️", fact: "Only district in India sharing borders with 4 states", detail: "Madhya Pradesh, Chhattisgarh, Jharkhand & Bihar" },
-  { emoji: "⚡", fact: "Major energy hub — hosts some of UP's largest power plants", detail: "NTPC Rihand (3,000 MW), Anpara (2,630 MW), Renusagar, Obra & others" },
-  { emoji: "💧", fact: "Govind Ballabh Pant Sagar — one of Asia's largest reservoirs", detail: "Rihand Dam, Chopan: ~10,600 km² catchment" },
-  { emoji: "🏔️", fact: "Land of Son, Rihand, Kanhar & Belandur rivers", detail: "Vindhya & Kaimur ranges define this hilly district" },
+  { emoji: "⚡", fact: "Major energy hub with UP's largest power plants", detail: "NTPC Rihand (3,000 MW), Anpara (2,630 MW), Obra, Renusagar & others" },
+  { emoji: "💧", fact: "Govind Ballabh Pant Sagar — one of Asia's largest reservoirs", detail: "Rihand Dam, Chopan: ~10,600 km² catchment, 10,613 MCM capacity" },
+  { emoji: "🏔️", fact: "Vindhya & Kaimur ranges; Son, Rihand, Kanhar rivers", detail: "21% tribal population — Gond, Kol, Baiga communities" },
 ];
 
 export default function Home() {
   const { data: overview, isLoading: overviewLoading } = useGetDistrictOverview();
   const { data: risks, isLoading: risksLoading } = useGetRiskIndicators();
+  const { data: allProjects } = useListProjects({ limit: 500 });
   const [visible, setVisible] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -54,28 +63,43 @@ export default function Home() {
 
   const pop = useCountUp(overview?.population ?? 0, 1400, visible && !overviewLoading);
   const budget = useCountUp(Math.round(overview?.total_budget_crore ?? 0), 1200, visible && !overviewLoading);
-  const projects = useCountUp(overview?.total_projects ?? 0, 1000, visible && !overviewLoading);
+  const projectsCount = useCountUp(overview?.total_projects ?? 0, 1000, visible && !overviewLoading);
   const delayed = useCountUp(risks?.summary.total_delayed ?? 0, 900, visible && !risksLoading);
+
+  const statusPie = useMemo(() => {
+    if (!allProjects?.projects) return [];
+    const map: Record<string, number> = {};
+    for (const p of allProjects.projects) map[p.status] = (map[p.status] ?? 0) + 1;
+    return Object.entries(map).map(([name, value]) => ({ name, value }));
+  }, [allProjects]);
+
+  const utilPct = overview && overview.total_budget_crore > 0
+    ? Math.round((overview.spent_budget_crore / overview.total_budget_crore) * 100)
+    : 0;
+
+  const topDelayed = risks?.delayed_projects.slice(0, 5) ?? [];
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-bottom-4 duration-500">
 
       {/* Hero Banner */}
-      <div className="rounded-xl border bg-gradient-to-r from-[#1a3a2a] to-[#2d6a4f] text-white px-6 py-8 space-y-3">
+      <div className="rounded-xl border bg-gradient-to-br from-[#1a3a2a] via-[#2d6a4f] to-[#1a3a2a] text-white px-6 py-8 space-y-3">
         <div className="flex items-center gap-2 flex-wrap">
           <Badge className="bg-white/20 text-white hover:bg-white/30 text-xs">Uttar Pradesh · Vindhyachal Division</Badge>
           <Badge className="bg-amber-500/80 text-white hover:bg-amber-500 text-xs">🗺️ 4-State Border District</Badge>
+          <Badge className="bg-white/10 text-white/80 text-xs">Independent Civic Portal</Badge>
         </div>
         <h1 className="text-3xl md:text-4xl font-bold tracking-tight" data-testid="text-home-title">
           Sonbhadra District Transparency Portal
         </h1>
         <p className="text-green-100 max-w-2xl text-sm md:text-base" data-testid="text-home-subtitle">
-          Civic information portal for Sonbhadra — UP's energy capital, tribal heartland, and the only district in India bordering four states. Not an official government website.
+          Civic information portal tracking development projects, governance, and public data for Sonbhadra — UP's energy hub, tribal heartland, and the only district bordering four states. Data compiled from public sources; not an official government website.
         </p>
         <div className="flex flex-wrap gap-4 pt-1 text-xs text-green-200">
-          <span>District Magistrate: <span className="font-semibold text-white">{overviewLoading ? "…" : overview?.district_magistrate ?? "Charchit Gaur IAS"}</span> <span className="opacity-70">(as of June 2026 — verify at sonbhadra.nic.in)</span></span>
+          <span>DM: <span className="font-semibold text-white">Charchit Gaur IAS</span> <span className="opacity-60">(verify: sonbhadra.nic.in)</span></span>
+          <span>SP: <span className="font-semibold text-white">Abhishek Verma IPS</span></span>
+          <span>Area: <span className="font-semibold text-white">6,788 km²</span></span>
           <span>Last Updated: <span className="font-semibold text-white">{overviewLoading ? "…" : overview?.last_updated ?? new Date().toISOString().slice(0, 10)}</span></span>
-          <span>Area: <span className="font-semibold text-white">{overview?.area_km2?.toLocaleString("en-IN") ?? "6,788"} km²</span></span>
         </div>
       </div>
 
@@ -87,10 +111,8 @@ export default function Home() {
             <UsersIcon className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            {overviewLoading ? <Skeleton className="h-8 w-24" /> : (
-              <div className="text-2xl font-bold">{pop.toLocaleString("en-IN")}</div>
-            )}
-            <p className="text-xs text-muted-foreground">2011 Census: 18,62,559 | {overview?.blocks} blocks</p>
+            {overviewLoading ? <Skeleton className="h-8 w-24" /> : <div className="text-2xl font-bold">{pop.toLocaleString("en-IN")}</div>}
+            <p className="text-xs text-muted-foreground">2011 Census: 18,62,559 · {overview?.blocks} blocks</p>
           </CardContent>
         </Card>
 
@@ -100,25 +122,24 @@ export default function Home() {
             <IndianRupeeIcon className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            {overviewLoading ? <Skeleton className="h-8 w-24" /> : (
-              <div className="text-2xl font-bold">₹{budget.toLocaleString("en-IN")} Cr</div>
-            )}
-            <p className="text-xs text-muted-foreground">
-              ₹{overview?.spent_budget_crore?.toLocaleString("en-IN")} Cr spent ({overview ? Math.round((overview.spent_budget_crore / overview.total_budget_crore) * 100) : 0}%) · As tracked in this portal
-            </p>
+            {overviewLoading ? <Skeleton className="h-8 w-24" /> : <div className="text-2xl font-bold">₹{budget.toLocaleString("en-IN")} Cr</div>}
+            <div className="mt-1.5 space-y-0.5">
+              <div className="h-1.5 rounded-full bg-muted overflow-hidden">
+                <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${utilPct}%` }} />
+              </div>
+              <p className="text-xs text-muted-foreground">₹{overview?.spent_budget_crore?.toLocaleString("en-IN")} Cr spent ({utilPct}%)</p>
+            </div>
           </CardContent>
         </Card>
 
         <Card data-testid="card-overview-projects">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Projects</CardTitle>
+            <CardTitle className="text-sm font-medium">Tracked Projects</CardTitle>
             <MapPin className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            {overviewLoading ? <Skeleton className="h-8 w-24" /> : (
-              <div className="text-2xl font-bold">{projects.toLocaleString("en-IN")}</div>
-            )}
-            <p className="text-xs text-muted-foreground">Out of {overview?.total_projects} total tracked</p>
+            {overviewLoading ? <Skeleton className="h-8 w-24" /> : <div className="text-2xl font-bold">{projectsCount.toLocaleString("en-IN")}</div>}
+            <p className="text-xs text-muted-foreground">Across {overview?.blocks} development blocks</p>
           </CardContent>
         </Card>
 
@@ -128,10 +149,75 @@ export default function Home() {
             <AlertTriangle className="h-4 w-4 text-destructive" />
           </CardHeader>
           <CardContent>
-            {risksLoading ? <Skeleton className="h-8 w-24" /> : (
-              <div className="text-2xl font-bold text-destructive">{delayed}</div>
+            {risksLoading ? <Skeleton className="h-8 w-24" /> : <div className="text-2xl font-bold text-destructive">{delayed}</div>}
+            <p className="text-xs text-muted-foreground">Past expected completion date</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Project Health + Top Delays */}
+      <div className="grid md:grid-cols-5 gap-6">
+        <Card className="md:col-span-2">
+          <CardHeader>
+            <CardTitle>Project Status Distribution</CardTitle>
+            <CardDescription>All {allProjects?.total ?? "—"} tracked projects</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {!allProjects ? (
+              <Skeleton className="h-48 w-full" />
+            ) : (
+              <>
+                <ResponsiveContainer width="100%" height={180}>
+                  <PieChart>
+                    <Pie data={statusPie} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={75} innerRadius={40}>
+                      {statusPie.map(e => <Cell key={e.name} fill={STATUS_COLORS[e.name] ?? "#adb5bd"} />)}
+                    </Pie>
+                    <Tooltip formatter={(v: number) => [v, "projects"]} />
+                  </PieChart>
+                </ResponsiveContainer>
+                <div className="flex flex-wrap gap-2 mt-2 justify-center">
+                  {statusPie.map(e => (
+                    <div key={e.name} className="flex items-center gap-1.5 text-xs">
+                      <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: STATUS_COLORS[e.name] ?? "#adb5bd" }} />
+                      <span>{e.name}: <strong>{e.value}</strong></span>
+                    </div>
+                  ))}
+                </div>
+              </>
             )}
-            <p className="text-xs text-muted-foreground">Require immediate attention</p>
+          </CardContent>
+        </Card>
+
+        <Card className="md:col-span-3">
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div>
+              <CardTitle className="flex items-center gap-2"><AlertTriangle className="h-4 w-4 text-destructive" /> Top Delayed Projects</CardTitle>
+              <CardDescription>Projects most past their expected date · Verify with source portals</CardDescription>
+            </div>
+            <Link href="/risk-dashboard">
+              <div className="flex items-center gap-1 text-xs text-primary hover:underline whitespace-nowrap">All delays <ArrowRight className="h-3 w-3" /></div>
+            </Link>
+          </CardHeader>
+          <CardContent>
+            {risksLoading ? (
+              <div className="space-y-2">{[1,2,3].map(i => <Skeleton key={i} className="h-10 w-full" />)}</div>
+            ) : topDelayed.length === 0 ? (
+              <div className="py-6 text-center text-muted-foreground text-sm">No delayed projects found.</div>
+            ) : (
+              <div className="space-y-2">
+                {topDelayed.map(p => (
+                  <Link key={p.id} href={`/projects/${p.id}`}>
+                    <div className="flex items-center justify-between p-2.5 rounded-lg border hover:bg-muted/40 transition-colors cursor-pointer">
+                      <div className="min-w-0">
+                        <p className="font-medium text-sm truncate">{p.name}</p>
+                        <p className="text-xs text-muted-foreground">{p.block} · Due: {new Date(p.expected_end_date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</p>
+                      </div>
+                      <Badge variant="destructive" className="shrink-0 ml-3 text-xs">{p.days_delayed}d</Badge>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -139,7 +225,7 @@ export default function Home() {
       {/* District Identity Facts */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {IDENTITY_FACTS.map(f => (
-          <div key={f.fact} className="rounded-lg border bg-muted/30 px-4 py-3 space-y-1">
+          <div key={f.fact} className="rounded-lg border bg-muted/30 px-4 py-3 space-y-1 hover:bg-muted/50 transition-colors">
             <div className="text-2xl">{f.emoji}</div>
             <p className="text-sm font-semibold leading-tight">{f.fact}</p>
             <p className="text-xs text-muted-foreground">{f.detail}</p>
@@ -156,7 +242,7 @@ export default function Home() {
         <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {QUICK_LINKS.map(l => (
             <Link key={l.href} href={l.href} className="group">
-              <div className={`flex items-center justify-between rounded-lg border p-3 transition-colors ${l.color}`}>
+              <div className={`flex items-center justify-between rounded-lg border p-3 transition-colors hover:border-primary hover:bg-muted/50 ${l.accent ? "border-accent/50" : ""}`}>
                 <div className="space-y-0.5 min-w-0">
                   <p className="text-sm font-medium leading-none truncate group-hover:text-primary">{l.label}</p>
                   <p className="text-xs text-muted-foreground truncate">{l.sub}</p>
@@ -168,12 +254,12 @@ export default function Home() {
         </CardContent>
       </Card>
 
-      {/* District at a Glance */}
+      {/* District at a Glance + Energy */}
       <div className="grid md:grid-cols-2 gap-6">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><Info className="h-4 w-4" /> District at a Glance</CardTitle>
-            <CardDescription>Key administrative and demographic facts · Sources: Census of India 2011, NIC · Estimates marked *</CardDescription>
+            <CardDescription>Key facts · Census of India 2011 · NIC · Estimates marked *</CardDescription>
           </CardHeader>
           <CardContent>
             <dl className="space-y-2 text-sm">
@@ -183,15 +269,12 @@ export default function Home() {
                 ["Population (2011)", "18,62,559"],
                 ["Population (2026 est.)", "~23.1 lakh"],
                 ["Literacy Rate (2011)", "60.6%"],
-                ["Literacy Rate (2026 est.)", "~68%"],
-                ["Sex Ratio (2011)", "875 per 1000 males"],
+                ["Sex Ratio (2011)", "875 per 1,000 males"],
                 ["ST Population", "~21% (Gond, Kol, Baiga)"],
                 ["Tehsils", "4 (Robertsganj, Ghorawal, Dudhi, Obra)"],
                 ["Development Blocks", "10"],
                 ["Gram Panchayats", "1,265"],
-                ["Total Villages", "1,441"],
-                ["Urban Bodies", "5 (1 Nagar Palika, 4 Nagar Panchayats)"],
-                ["Rivers", "Son, Rihand, Kanhar, Belandur"],
+                ["Villages", "1,441"],
                 ["Major Reservoir", "GB Pant Sagar (Rihand Dam)"],
               ].map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-4 border-b pb-1.5 last:border-0">
@@ -206,20 +289,20 @@ export default function Home() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">⚡ Energy & Industry Snapshot</CardTitle>
-            <CardDescription>Major power plants in Sonbhadra and adjoining area · Source: CEA / UPPCL / NTPC public data</CardDescription>
+            <CardDescription>Major plants in/near Sonbhadra · Source: CEA / NTPC / UPRVUNL public data</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             {[
-              { name: "NTPC Rihand STPS", loc: "Shaktinagar", mw: 3000, type: "Coal" },
-              { name: "Anpara Thermal Power Station", loc: "Anpara", mw: 2630, type: "Coal" },
-              { name: "Renusagar Power Station", loc: "Renusagar", mw: 2200, type: "Captive" },
-              { name: "Obra Thermal Power Station", loc: "Obra", mw: 1158, type: "Coal" },
-              { name: "NTPC Vindhyachal (partial)", loc: "Vindhyachal", mw: 1500, type: "Coal" },
+              { name: "NTPC Rihand Super TPS", loc: "Shaktinagar", mw: 3000, type: "Coal", inDist: true },
+              { name: "Anpara Thermal Power Station", loc: "Anpara", mw: 2630, type: "Coal", inDist: true },
+              { name: "Renusagar Power Station", loc: "Renusagar", mw: 2200, type: "Captive", inDist: true },
+              { name: "Obra Thermal Power Station", loc: "Obra", mw: 1158, type: "Coal", inDist: true },
+              { name: "NTPC Vindhyachal (partial)", loc: "Vindhyachal", mw: 1500, type: "Coal", inDist: false },
             ].map(p => (
               <div key={p.name} className="flex items-center justify-between border-b pb-2 last:border-0 text-sm">
                 <div>
                   <p className="font-medium">{p.name}</p>
-                  <p className="text-xs text-muted-foreground">{p.loc} · {p.type}</p>
+                  <p className="text-xs text-muted-foreground">{p.loc} · {p.type}{!p.inDist ? " · straddles boundary" : ""}</p>
                 </div>
                 <Badge variant="outline" className="font-mono">{p.mw.toLocaleString("en-IN")} MW</Badge>
               </div>

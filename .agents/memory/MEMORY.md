@@ -1,0 +1,3 @@
+- [Portal stack and data](portal-stack.md) — React+Vite frontend, Express API, PostgreSQL+Drizzle; all project data is in DB (not hardcoded except stats in about.tsx/home.tsx)
+- [Officials and audit corrections](audit-corrections.md) — DM=Charchit Gaur IAS, SP=Abhishek Verma IPS, CDO=Saurabh Gangwar; 4 tehsils (not 5); reps corrected per 2022 UP election results
+- [Neutral language rules](neutral-language.md) — Never use "HIGH RISK"/"energy capital"/"Audit irregularities"/"Gangetic dolphins have been spotted"; see file for approved replacements

@@ -1,12 +1,43 @@
+import { useState } from "react";
 import { useGetRiskIndicators } from "@workspace/api-client-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Info } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Link } from "wouter";
+import { Info, ArrowUpDown, FileText } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+
+type SortKey = "days_delayed" | "name" | "budget_crore";
+type SortDir = "asc" | "desc";
+
+function delayBadge(days: number) {
+  if (days > 365) return <Badge variant="destructive">Critical ({Math.round(days / 30)}m)</Badge>;
+  if (days > 180) return <Badge className="bg-orange-500 text-white">{Math.round(days / 30)}m delay</Badge>;
+  if (days > 90)  return <Badge className="bg-amber-500 text-white">{Math.round(days / 30)}m delay</Badge>;
+  return <Badge variant="outline" className="text-amber-700 border-amber-400">{days}d</Badge>;
+}
 
 export default function RiskDashboard() {
   const { data, isLoading } = useGetRiskIndicators();
+  const [sortKey, setSortKey] = useState<SortKey>("days_delayed");
+  const [sortDir, setSortDir] = useState<SortDir>("desc");
+  const [showAll, setShowAll] = useState(false);
+
+  const toggleSort = (key: SortKey) => {
+    if (sortKey === key) setSortDir(d => d === "asc" ? "desc" : "asc");
+    else { setSortKey(key); setSortDir("desc"); }
+  };
+
+  const sortedDelayed = [...(data?.delayed_projects ?? [])].sort((a, b) => {
+    const av = (a as any)[sortKey] ?? 0;
+    const bv = (b as any)[sortKey] ?? 0;
+    const cmp = typeof av === "string" ? av.localeCompare(bv) : av - bv;
+    return sortDir === "asc" ? cmp : -cmp;
+  });
+
+  const displayed = showAll ? sortedDelayed : sortedDelayed.slice(0, 8);
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
@@ -24,7 +55,7 @@ export default function RiskDashboard() {
 
       {isLoading ? (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-32 w-full" />)}
+          {[1,2,3,4].map(i => <Skeleton key={i} className="h-32 w-full" />)}
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -67,8 +98,90 @@ export default function RiskDashboard() {
         </div>
       )}
 
+      <Card>
+        <CardHeader>
+          <CardTitle>Projects Behind Schedule</CardTitle>
+          <CardDescription>
+            {data?.delayed_projects.length ?? 0} projects have passed their expected end date · Click column headers to sort
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {isLoading ? (
+            <div className="space-y-2">{[1,2,3,4,5].map(i => <Skeleton key={i} className="h-12 w-full" />)}</div>
+          ) : sortedDelayed.length === 0 ? (
+            <div className="py-8 text-center text-muted-foreground">No projects currently flagged as behind schedule.</div>
+          ) : (
+            <>
+              <div className="rounded-md border overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b bg-muted/30 text-xs uppercase tracking-wide text-muted-foreground">
+                      <th className="text-left py-2.5 px-4">
+                        <button className="flex items-center gap-1 hover:text-foreground" onClick={() => toggleSort("name")}>
+                          Project <ArrowUpDown className="h-3 w-3" />
+                        </button>
+                      </th>
+                      <th className="text-left py-2.5 px-3">Block</th>
+                      <th className="text-right py-2.5 px-3">Budget</th>
+                      <th className="text-right py-2.5 px-3">Expected End</th>
+                      <th className="text-right py-2.5 px-3">
+                        <button className="flex items-center gap-1 ml-auto hover:text-foreground" onClick={() => toggleSort("days_delayed")}>
+                          Overdue <ArrowUpDown className="h-3 w-3" />
+                        </button>
+                      </th>
+                      <th className="text-right py-2.5 px-4">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {displayed.map(p => (
+                      <tr key={p.id} className="border-b hover:bg-muted/20 transition-colors">
+                        <td className="py-3 px-4 font-medium max-w-[240px]">
+                          <div className="leading-tight">
+                            <div className="truncate">{p.name}</div>
+                            <div className="text-xs text-muted-foreground mt-0.5">{p.department?.split(" ").slice(0,3).join(" ")}</div>
+                          </div>
+                        </td>
+                        <td className="py-3 px-3 text-muted-foreground">{p.block}</td>
+                        <td className="py-3 px-3 text-right font-mono">
+                          ₹{(p as any).budget_crore?.toFixed(2) ?? "—"} Cr
+                        </td>
+                        <td className="py-3 px-3 text-right text-muted-foreground">
+                          {new Date(p.expected_end_date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                        </td>
+                        <td className="py-3 px-3 text-right">
+                          {delayBadge(p.days_delayed)}
+                        </td>
+                        <td className="py-3 px-4 text-right">
+                          <div className="flex items-center justify-end gap-1">
+                            <Link href={`/projects/${p.id}`}>
+                              <Button variant="ghost" size="sm">View</Button>
+                            </Link>
+                            <Link href={`/projects/${p.id}/report`}>
+                              <Button variant="ghost" size="sm" className="text-muted-foreground">
+                                <FileText className="h-3.5 w-3.5" />
+                              </Button>
+                            </Link>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {sortedDelayed.length > 8 && (
+                <div className="pt-3 text-center">
+                  <Button variant="outline" size="sm" onClick={() => setShowAll(v => !v)}>
+                    {showAll ? `Show less` : `Show all ${sortedDelayed.length} delayed projects`}
+                  </Button>
+                </div>
+              )}
+            </>
+          )}
+        </CardContent>
+      </Card>
+
       <div className="grid gap-6 md:grid-cols-2">
-        <Card className="col-span-1">
+        <Card>
           <CardHeader>
             <CardTitle>Contract Distribution by Firm</CardTitle>
             <CardDescription>Total project value (₹ Cr) per firm — top 5 by value · Source: public project records</CardDescription>
@@ -88,7 +201,7 @@ export default function RiskDashboard() {
           </CardContent>
         </Card>
 
-        <Card className="col-span-1">
+        <Card>
           <CardHeader>
             <CardTitle>Data Availability by Department</CardTitle>
             <CardDescription>How completely each department's project data is publicly documented</CardDescription>
@@ -108,29 +221,6 @@ export default function RiskDashboard() {
           </CardContent>
         </Card>
       </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Projects Behind Schedule</CardTitle>
-          <CardDescription>Projects where current date exceeds expected end date · Source: project records in this portal</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            {data?.delayed_projects.slice(0, 5).map(project => (
-              <div key={project.id} className="flex items-center justify-between p-4 border rounded-lg bg-muted/30">
-                <div>
-                  <h4 className="font-semibold">{project.name}</h4>
-                  <p className="text-sm text-muted-foreground">{project.block}</p>
-                </div>
-                <div className="text-right">
-                  <div className="font-bold text-destructive">{project.days_delayed} days past expected date</div>
-                  <div className="text-sm text-muted-foreground">Expected by: {new Date(project.expected_end_date).toLocaleDateString("en-IN")}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
     </div>
   );
 }

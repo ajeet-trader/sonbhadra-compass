@@ -1,6 +1,6 @@
-# [Project name]
+# Sonbhadra District Transparency Portal
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A civic information web app that tracks development projects, governance, budget utilization, and public data for Sonbhadra district, Uttar Pradesh.
 
 ## Run & Operate
 

@@ -22,6 +22,7 @@ import About from "@/pages/about";
 import Tourism from "@/pages/tourism";
 import Economy from "@/pages/economy";
 import DistrictMap from "@/pages/district-map";
+import SchemeAnalytics from "@/pages/scheme-analytics";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -54,6 +55,7 @@ function Router() {
         <Route path="/tourism" component={Tourism} />
         <Route path="/economy" component={Economy} />
         <Route path="/map" component={DistrictMap} />
+        <Route path="/scheme-analytics" component={SchemeAnalytics} />
         <Route component={NotFound} />
       </Switch>
     </Layout>
