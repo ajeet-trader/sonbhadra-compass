@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "EIWB4_nmrwNHPFj7OHFnD"
+uri = "file://sonbhadra-portal-source.tar.gz"
+type = "unspecified"
+title = "Sonbhadra Portal — Source Code (1.7 MB)"
