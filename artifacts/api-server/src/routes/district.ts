@@ -1,5 +1,6 @@
 import { Router, type IRouter } from "express";
 import { db, projectsTable } from "@workspace/db";
+import { sql } from "drizzle-orm";
 
 const router: IRouter = Router();
 
@@ -73,6 +74,72 @@ router.get("/district/governance", async (_req, res): Promise<void> => {
       { id: 5, name: "Chopan Nagar Panchayat",            type: "Nagar Panchayat",        chairperson: "Elected Chairperson" },
     ],
   });
+});
+
+router.get("/district/block-heatmap", async (_req, res): Promise<void> => {
+  const rows = await db
+    .select({
+      block: projectsTable.block,
+      status: projectsTable.status,
+      budget: sql<number>`sum(${projectsTable.budgetCrore})`,
+      spent: sql<number>`sum(${projectsTable.spentCrore})`,
+      count: sql<number>`count(*)::int`,
+      avg_completion: sql<number>`round(avg(${projectsTable.completionPercent})::numeric, 1)`,
+    })
+    .from(projectsTable)
+    .groupBy(projectsTable.block, projectsTable.status);
+
+  const blockMap: Record<string, {
+    total: number; completed: number; delayed: number; onTrack: number; cancelled: number;
+    budget: number; spent: number; avg_completion: number;
+  }> = {};
+
+  for (const row of rows) {
+    const b = row.block;
+    if (!blockMap[b]) blockMap[b] = { total: 0, completed: 0, delayed: 0, onTrack: 0, cancelled: 0, budget: 0, spent: 0, avg_completion: 0 };
+    blockMap[b].total += row.count;
+    blockMap[b].budget += Number(row.budget);
+    blockMap[b].spent += Number(row.spent);
+    if (row.status === "Completed")  blockMap[b].completed  += row.count;
+    if (row.status === "Delayed")    blockMap[b].delayed    += row.count;
+    if (row.status === "On Track")   blockMap[b].onTrack    += row.count;
+    if (row.status === "Cancelled")  blockMap[b].cancelled  += row.count;
+  }
+
+  // compute avg_completion properly with a separate query
+  const compRows = await db
+    .select({
+      block: projectsTable.block,
+      avg_completion: sql<number>`round(avg(${projectsTable.completionPercent})::numeric, 1)`,
+    })
+    .from(projectsTable)
+    .groupBy(projectsTable.block);
+
+  for (const r of compRows) {
+    if (blockMap[r.block]) blockMap[r.block].avg_completion = Number(r.avg_completion);
+  }
+
+  const result = Object.entries(blockMap).map(([block, s]) => {
+    const active = s.total - s.completed - s.cancelled;
+    const delay_rate = active > 0 ? Math.round((s.delayed / active) * 100 * 10) / 10 : 0;
+    const spend_rate = s.budget > 0 ? Math.round((s.spent / s.budget) * 100 * 10) / 10 : 0;
+    return {
+      block,
+      total: s.total,
+      completed: s.completed,
+      delayed: s.delayed,
+      on_track: s.onTrack,
+      cancelled: s.cancelled,
+      active,
+      delay_rate,
+      budget_crore: Math.round(s.budget * 100) / 100,
+      spent_crore: Math.round(s.spent * 100) / 100,
+      spend_rate,
+      avg_completion: s.avg_completion,
+    };
+  });
+
+  res.json({ blocks: result });
 });
 
 export default router;
